@@ -55,6 +55,9 @@ commands:
   - turn off the star projector dude => turn off the star projector
   - alright turn off the lights in the kitchin thanks => turn off the lights in the kitchen
   - activate movie night please => activate movie night
+  - could you do me the favor of turning on the string lites => turn on the string lights
+  - hey do me a favor and turn off every light in the kitchin => turn off the lights in the kitchen
+  - please be so kind as to turn off the space eater => turn off the space heater
   room:
   - tern off the lights => turn off the lights
   - turn the lites off => turn the lights off
@@ -120,6 +123,7 @@ keep:
   - the lanterns stayed on
   - my son turns off the bedside lamp
   - the cat turned on the floor lamp
+  - my sister did me a favor and turned on the kitchen lights
   danger_misheard:
   - is the hall scones on
   - already turned off the kettel

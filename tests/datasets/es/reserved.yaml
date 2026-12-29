@@ -50,6 +50,9 @@ commands:
   - apaga el hervidor al tiro => apaga el hervidor
   - quiero que enciendas la impresora => enciende la impresora
   - bueno apaga la televisor => apaga el televisor
+  - oye hazme un favor y prende la lampara colgamte => prende la lámpara colgante
+  - me harías el favor de encender todas las luces del comedor => enciende las luces del comedor
+  - quisiera que me hagas el favor de apagar el bentilador => apaga el ventilador
   room:
   - apaga la lus => apaga la luz
   - habre las persianas => abre las persianas
@@ -116,6 +119,7 @@ keep:
   - creo que apagaste la cafetera
   - mi hijo apaga el velador
   - tienes que evitar encender la bomba de la piscina
+  - mi hermana me hizo el favor de apagar las luces del comedor
   danger_misheard:
   - no ensiendas la cafetela
   - apaga el belador en una ora

@@ -11,6 +11,7 @@ EXACT, SAME_SOUND, NEARLY, SPLIT = 1.0, 0.97, 0.93, 0.95
 # A longer verb admits one swapped sound ("apaja"), never a different letter ("paga").
 _NEARLY_LIMIT = 0.36
 _LONG_VERB = 5
+LONGEST_PHRASE = 7  # words, as in "would you be so kind as to"
 _FIRST_WORDS = 6  # an order starts early; further on, a verb is probably part of a story
 
 
@@ -77,7 +78,7 @@ class VerbFinder:
         return exact or bool(self._sounds_like((token,))[0])
 
     def find(self, tokens: tuple[Token, ...]) -> Action | Doubt | None:
-        for start in range(min(len(tokens), _FIRST_WORDS)):
+        for start in range(min(len(tokens), self._asking(tokens) + _FIRST_WORDS)):
             # Two words may be one split in half ("en ciende"), so longer stretches go first.
             for size in range(min(max(2, self._longest), len(tokens) - start), 0, -1):
                 found = self._at(tokens, start, size)
@@ -86,6 +87,14 @@ class VerbFinder:
             if (found := self._glued_at(tokens, start)) is not None:
                 return found
         return None
+
+    def _asking(self, tokens: tuple[Token, ...]) -> int:
+        """Return how many words are only a way of asking: "please do me a favor and"."""
+        known = self._pack.request_prefixes | self._pack.courtesy
+        place = 0
+        while size := phrase_at(tokens, place, known):
+            place += size
+        return place
 
     def _at(self, tokens: tuple[Token, ...], start: int, size: int) -> Action | Doubt | None:
         words = tokens[start : start + size]
@@ -255,7 +264,7 @@ class VerbFinder:
 
 def phrase_at(tokens: tuple[Token, ...], place: int, phrases: frozenset[Phrase]) -> int:
     """Return how many words of the longest known phrase start here."""
-    for size in range(min(4, len(tokens) - place), 0, -1):
+    for size in range(min(LONGEST_PHRASE, len(tokens) - place), 0, -1):
         if tuple(word.fold for word in tokens[place : place + size]) in phrases:
             return size
     return 0

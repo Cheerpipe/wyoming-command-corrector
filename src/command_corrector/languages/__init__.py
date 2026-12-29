@@ -70,6 +70,7 @@ class LanguagePack:
     types: tuple[TypeWord, ...]
     cover_plurals: Mapping[str, str]
     bare_area_is_lights: bool
+    quantifiers: frozenset[str]
     room_words: frozenset[str]
     aspects: Mapping[str, str]  # word -> aspect
     colors: Mapping[str, str]  # folded word -> word as it is written
@@ -209,6 +210,7 @@ def load_pack(code: str) -> LanguagePack:
         types=tuple(types),
         cover_plurals=raw["cover_plurals"],
         bare_area_is_lights=raw["bare_area_is_lights"],
+        quantifiers=words(raw["quantifiers"]),
         room_words=room_words | skip_words,
         aspects={fold(word): aspect for aspect, ws in raw["aspects"].items() for word in ws},
         colors={fold(word): word for word, _ in list_values(lists, "color")},

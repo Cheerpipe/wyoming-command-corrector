@@ -119,6 +119,14 @@ commands:
   - would you mind turning off the kettle => turn off the kettle
   - so turn on the string lights => turn on the string lights
   - quickly turn off the exhaust fan => turn off the exhaust fan
+  - do me a favor and turn off the beside lamp => turn off the bedside lamp
+  - please do me a favor and turn on all the lights in the kitchen => turn on the lights in the kitchen
+  - can you do me a favor and turn off the desk lamb => turn off the desk lamp
+  - do me the favor of turning off all the kitchen lights => turn off the lights in the kitchen
+  - would you be so kind as to turn on the string lights => turn on the string lights
+  - would it be possible to turn off the kettel => turn off the kettle
+  - turn on all the lights in the kitchin => turn on the lights in the kitchen
+  - I need you to turn off every light in the kitchen => turn off the lights in the kitchen
   room:
   - turn on the lite => turn on the light
   - turn off the lites => turn off the lights
@@ -262,6 +270,13 @@ keep:
   - if you turn off the desk lamp I will fall asleep
   - I think you turned off the coffee maker
   - turn on the desk lamp off
+  - he did me the favor of turning off the bedside lamp
+  - she did me a favor and turned off the desk lamp
+  - do me a favor and don't turn off the kitchen lights
+  - my dad will do me a favor and turn off the kitchen lights
+  - do me a favor and remind me to turn off the desk lamp
+  - turn off all the lights in the kitchin except the counter
+  - turn off everything in the kitchin
   danger_misheard:
   - don't turn off the beside lamb
   - dont turn on the coffee makers
@@ -281,3 +296,4 @@ keep:
   - unlock the front store
   - unlock the frond door
   - unlock the back door look
+  - do me a favor and open the garaje door

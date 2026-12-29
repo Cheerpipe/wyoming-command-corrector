@@ -107,8 +107,11 @@ past_endings: [é, í, ó]
 
 request_prefixes: [puedes, podrías, podría, puede, podés, "me puedes", "me podrías", "me puede",
   "me podría", "me podés", "quiero que", "quiero que me", "necesito que", "necesito que me",
-  "quisiera que", "me gustaría que", "te pido que", "haz el favor de", "te importaría",
-  "te importa", "quiero", "quisiera", "necesito", que, "hay que", "serías capaz de"]
+  "quisiera que", "me gustaría que", "te importaría",
+  "te importa", "quiero", "quisiera", "necesito", que, "hay que", "serías capaz de",
+  "(haz|hazme|haceme|hágame|hacedme|háganme|hacerme|haces|harías|haría|hace|hagas|haga) (el|un) favor [de|y]",
+  "te (pido|ruego)", "le pido", "ten la bondad de", "tenga la bondad de", "serías tan amable de",
+  "sería tan amable de", "sé tan amable de", "si eres tan amable de", "sería posible"]
 please: ["por favor", porfa, porfavor, porfis]
 courtesy: [oye, oiga, hey, eh, ehh, em, emm, mmm, bueno, ya, hola, gracias, "a ver", dale, venga,
   vamos, anda, amor, cariño, ahora, "ahora mismo", "de nuevo", "otra vez", rápido, "al tiro",

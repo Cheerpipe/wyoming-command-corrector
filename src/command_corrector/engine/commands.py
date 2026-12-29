@@ -268,8 +268,13 @@ class CommandReader:
             if len(chosen) != 1:
                 return
             used |= chosen[0].places | signs
-        outside = self._outside(rest, used, free)
+        # "All the lights in the kitchen" are the lights in the kitchen. "Everything in the kitchen"
+        # is more than its lights, so without a type the word is still in the way.
+        every = {n for n, word in enumerate(rest) if word.fold in self._pack.quantifiers} - used
+        outside = self._outside(rest, used, free | every)
         if outside is None or outside.extra + extra_before > MAX_EXTRA_WORDS:
+            return
+        if every and not outside.types:
             return
         inside = [e for e in self._index.home.entities if self._index.in_place(e, span.name)]
         domains = {domain for domain, _, _, _ in outside.types}

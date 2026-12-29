@@ -106,6 +106,15 @@ commands:
   - amor apaga las luces del comedor => apaga las luces del comedor
   - apaga las luces de la terraza cierto => apaga las luces de la terraza
   - activa modo cine dale => activa modo cine
+  - por favor haceme el favor de encender todas las luces de la cocina => enciende las luces de la cocina
+  - hazme el favor de apagar el belador => apaga el velador
+  - me haces el favor de apagar las luces de la cosina => apaga las luces de la cocina
+  - hágame un favor apague el velador => apaga el velador
+  - podrías hacerme el favor de encender la guirnalda => enciende la guirnalda
+  - te pido por favor que apagues el estractor => apaga el extractor
+  - serías tan amable de apagar la cafetera => apaga la cafetera
+  - ensiende todas las luces de la cosina => enciende las luces de la cocina
+  - necesito que apagues todas las luces del comedor porfa => apaga las luces del comedor
   room:
   - apaja la luz => apaga la luz
   - ensiende la luz => enciende la luz
@@ -250,6 +259,15 @@ keep:
   - si apagas el velador me duermo
   - alguien apagó el velador
   - el gato apaga la lámpara de pie
+  - me hizo el favor de encender el velador
+  - mi mamá me hace el favor de apagar el velador
+  - le hice el favor de apagar las luces de la cocina
+  - no me hagas el favor de apagar el velador
+  - hazme el favor de no apagar el belador
+  - hazme el favor de avisarme si apagan el velador
+  - hazme el favor de apagar todas las luces de la cosina menos el velador
+  - apaga todo en la cosina
+  - apaga todas las luces de la cosina y del comedor
   danger_misheard:
   - no apages el belador
   - ya apage el velador
@@ -269,3 +287,4 @@ keep:
   - abre la cerradura prinzipal por favor
   - abre el porton gramde
   - abre el garage
+  - hazme el favor de abrir el porton del garage
