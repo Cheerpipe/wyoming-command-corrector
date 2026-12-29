@@ -9,21 +9,20 @@ the engine by looking at them.
 """
 
 import argparse
+import asyncio
+import atexit
 from collections import Counter, defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import yaml
 
-from command_corrector.catalog.index import HomeIndex
 from command_corrector.catalog.models import Home
-from command_corrector.engine.core import Engine
-from command_corrector.engine.decision import CheckKind
 from command_corrector.grammar import LocalGrammar
-from command_corrector.languages import load_pack
-from command_corrector.pipeline import confirms, opens_something
+from command_corrector.service import CorrectionService
+from command_corrector.settings import Settings
 from command_corrector.understanding import Source, Understanding
 
 DATASETS = Path(__file__).parent / "datasets"
@@ -175,32 +174,28 @@ def show(language: str, part: str, report: Report) -> None:
                 print(f"    {group}: {line}")
 
 
+class Judge:
+    """Answers like Home Assistant, with the official grammar and without a network."""
+
+    def __init__(self, language: str, home: Home) -> None:
+        self._grammar = LocalGrammar(language, home)
+
+    async def interpret(
+        self, sentences: Sequence[str], language: str
+    ) -> list[Understanding | None]:
+        return [self._grammar.understand(sentence) for sentence in sentences]
+
+
 def full_path(language: str) -> Corrector:
-    """The engine with its previous question and its confirmation, as in real use.
-
-    The official grammar takes the place of Home Assistant.
-    """
+    """The whole correction, with its confirmation, exactly as the program does it."""
     home = load_home(language)
-    grammar = LocalGrammar(language, home)
-    engine = Engine(HomeIndex(home, load_pack(language)))
-
-    def correct(text: str) -> str:
-        before = grammar.understand(text)
-        if before is not None:
-            if before.source is not Source.TRIGGER or "{" not in before.template:
-                return text
-            decision = engine.correct_open_parts(text, before.template)
-        else:
-            decision = engine.correct(text)
-        if not decision.changed or decision.check is None:
-            return text
-        in_a_room = decision.check.kind is CheckKind.ROOM
-        understood = grammar.understand(decision.result, in_a_room=in_a_room)
-        if understood is None or opens_something(home, understood):
-            return text
-        return decision.result if confirms(decision.check, understood) else text
-
-    return correct
+    settings = Settings("", "", "", languages=(language,), data_dir=Path("/nowhere"))
+    service = CorrectionService(settings)
+    service.interpreter = Judge(language, home)
+    loop = asyncio.new_event_loop()
+    loop.run_until_complete(service.use(home))
+    atexit.register(loop.close)
+    return lambda text: loop.run_until_complete(service.decide(text, language)).result
 
 
 def do_nothing(text: str) -> str:

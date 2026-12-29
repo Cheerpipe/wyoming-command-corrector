@@ -5,13 +5,19 @@ built-in sentences. It serves two purposes: a stricter confirmation when Home As
 be asked, and the judge of the accuracy tests, which run without a network.
 """
 
+import logging
 from collections.abc import Iterable, Mapping
 from functools import lru_cache
 from typing import Any
 
+from hassil.errors import MissingListError, MissingRuleError
 from hassil.expression import Expression, Group, ListReference
 from hassil.intents import Intents, SlotList, TextSlotList, WildcardSlotList
-from hassil.recognize import RecognizeResult, recognize_all, recognize_ranked
+from hassil.recognize import (
+    RecognizeResult,
+    recognize_all,
+    recognize_ranked,
+)
 from hassil.util import merge_dict, remove_punctuation
 from home_assistant_intents import get_intents
 
@@ -19,6 +25,7 @@ from .catalog.models import Entity, Home
 from .understanding import Source, Understanding
 
 _CUSTOM = "custom_sentence"
+_LOGGER = logging.getLogger(__name__)
 
 
 @lru_cache(maxsize=8)
@@ -99,15 +106,7 @@ class LocalGrammar:
         if in_a_room:
             # A name nobody can say: it only tells hassil that there is a room.
             context = {"area": {"value": "\0", "text": "\0"}}
-        results = recognize_ranked(
-            text,
-            self._intents,
-            slot_lists=self._slot_lists,
-            intent_context=context,
-            language=self._language,
-            best_metadata_key=_CUSTOM,
-            best_slot_name="name",
-        )
+        results = self._recognize(text, context)
         if not results:
             return None
         best = results[0]
@@ -118,7 +117,31 @@ class LocalGrammar:
             best.intent.name,
             {k: v.value for k, v in best.entities.items() if v.value != "\0"},
             self._targets(best),
+            any(entity.is_wildcard for entity in best.entities.values()),
         )
+
+    def _recognize(self, text: str, context: dict[str, Any] | None) -> list[RecognizeResult]:
+        def with_grammar(intents: Intents) -> list[RecognizeResult]:
+            return recognize_ranked(
+                text,
+                intents,
+                slot_lists=self._slot_lists,
+                intent_context=context,
+                language=self._language,
+                best_metadata_key=_CUSTOM,
+                best_slot_name="name",
+            )
+
+        try:
+            return with_grammar(self._intents)
+        except (MissingListError, MissingRuleError) as error:
+            official = _official_intents(self._language)
+            if self._intents is official:
+                raise
+            # A custom sentence uses a list or a rule that does not exist.
+            _LOGGER.warning("The custom sentences are not used, one is not valid: %s", error)
+            self._intents = official
+            return with_grammar(official)
 
     def _targets(self, result: RecognizeResult) -> frozenset[str]:
         slots = {k: v.value for k, v in result.entities.items() if v.value != "\0"}

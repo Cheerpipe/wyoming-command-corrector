@@ -23,3 +23,4 @@ class Understanding:
     intent: str | None = None
     slots: Mapping[str, Any] = field(default_factory=dict)
     targets: frozenset[str] = frozenset()
+    accepts_anything: bool = False  # it has an open part, such as the title of a song
