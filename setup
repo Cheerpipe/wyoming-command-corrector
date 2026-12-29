@@ -292,7 +292,8 @@ start() { # (re)starts the corrector and waits until it answers
 	local out
 	while :; do
 		step "Starting the corrector"
-		out=$(docker compose up -d --remove-orphans 2>&1) && break
+		# Always a new container: Docker does not notice by itself that the token is another one.
+		out=$(docker compose up -d --force-recreate --remove-orphans 2>&1) && break
 		if [[ $out == *"already in use"* || $out == *"already allocated"* || $out == *"not available"* ]] && ! ((YES)); then
 			warn "Docker could not use port $PORT, because something else has it."
 			get_port after
@@ -380,7 +381,6 @@ while :; do
 	*) die "The settings in .env are not complete. Run ./setup again and choose not to keep them." ;;
 	esac
 	save
-	docker compose up -d --force-recreate >/dev/null 2>&1 || true
 	start
 done
 if ((FAILED)); then

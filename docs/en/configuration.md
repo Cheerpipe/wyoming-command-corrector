@@ -1,0 +1,99 @@
+# Configuration
+
+[Español](../es/configuracion.md) · [Back to the start](../../README.md)
+
+Two addresses and a token are enough. Everything on this page is optional.
+
+There are two places for settings. The file `.env` says how to connect and how to behave. The files
+in `data` hold your own words.
+
+## Options in `.env`
+
+After changing something, apply it with:
+
+```bash
+docker compose up -d
+```
+
+| Option | Starts as | What it is for |
+|---|---|---|
+| `STT_URI` | | Address of your speech-to-text, such as `tcp://192.168.1.20:10300`. Required |
+| `HASS_URI` | | Address of Home Assistant, as in your browser. Required |
+| `PORT` | `10310` | Port where Home Assistant finds the corrector |
+| `LANGUAGES` | `es,en` | Languages you speak to it |
+| `MODE` | `correct` | `correct`, `observe` or `off` |
+| `MAX_DELAY_MS` | `500` | The longest a correction may take, in milliseconds |
+| `ALLOW_SENSITIVE_ACTIONS` | `false` | Allow correcting commands that open or unlock |
+| `SEND_NAMES_TO_STT` | `false` | Send the names of your home to the speech-to-text |
+| `MAX_STT_NAMES` | `200` | How many names to send at most |
+| `LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error` |
+| `LOG_TRANSCRIPTS` | `false` | Write in the log what was heard and what came out |
+| `CUSTOM_SENTENCES` | | Your `custom_sentences` folder of Home Assistant |
+
+### When it is worth changing them
+
+**`MODE=observe`** is a good way to begin. The text always goes out as it came, and the log tells when
+something would have been corrected. Turn on `LOG_TRANSCRIPTS` too if you want to see the sentences.
+
+**`MAX_DELAY_MS`** is a limit, not a delay that is always added. When the time is over, the original
+text goes out. Raise it if the log often says `it was taking too long`; that happens when Home
+Assistant is on a slow computer or far away.
+
+**`ALLOW_SENSITIVE_ACTIONS`** is off because, for Home Assistant, "open" followed by the name of a lock
+unlocks it. If your speech-to-text writes the command well, it works as always. This option only
+decides whether a misheard one may be fixed.
+
+**`SEND_NAMES_TO_STT`** helps some services to write your names well from the beginning, which is
+better than any correction. Many ignore the list. If yours runs in the cloud, the names of your
+devices and rooms will leave your home, so the decision is yours.
+
+**`LOG_TRANSCRIPTS`** is useful for finding a problem. Remember to turn it off afterwards: everything
+said to your assistant would be written there.
+
+**`CUSTOM_SENTENCES`** is for those who write their own sentences in Home Assistant's
+`custom_sentences` folder. Home Assistant doesn't share them in any other way. The folder has to be
+reachable from the computer of the corrector, and it is only read. Sentences created in automations
+don't need this: they arrive by themselves.
+
+If you don't use the `compose.yaml` of the project, there are a few more: `HASS_TOKEN_FILE` is the
+file with the token, or `HASS_TOKEN` the token itself; `URI` is where the corrector listens
+(`tcp://0.0.0.0:10310`); `DATA_DIR` is the folder of your files (`/data`), and `HASS_SENTENCES_DIR` the
+place where you mounted `custom_sentences`.
+
+## Your words
+
+The first time it starts, the corrector creates a file per language: `data/en.yaml` and
+`data/es.yaml`. Each one explains itself, and everything in it is turned off. Most people never need
+to touch them.
+
+They are meant for what only you know: a family expression, or a mistake that your speech-to-text
+always repeats. To turn on an example, delete the `#` and the space after it, also in the title of the
+section:
+
+```yaml
+replacements:
+  "lamb": "lamp"
+
+never_correct: ["play", "ask"]
+```
+
+| Section | What it is for |
+|---|---|
+| `replacements` | Mistakes that your speech-to-text always repeats |
+| `aliases` | Other names for your things, if you can't add them in Home Assistant |
+| `synonyms` | Other ways of saying an action or a kind of device |
+| `sentences` | Whole sentences |
+| `lists` | Values for the open parts of your automation sentences, such as `{pet}` |
+| `never_correct` | Words that leave the sentence untouched |
+| `thresholds` | How similar something has to be |
+
+Changes apply a few seconds after you save. If something is badly written, that entry is left out and
+the log says in which line; the rest works. If the whole file can't be read, the previous version stays
+in use.
+
+**When you can, add an alias in Home Assistant instead.** It is useful for both, and you keep it in one
+place.
+
+The corrector may write a sentence perfectly and still need Home Assistant to know what to do with it.
+A new sentence needs an automation, a custom sentence, or an `out` with a command that Home Assistant
+already understands.

@@ -1,0 +1,26 @@
+# Runs a published image, without downloading the project.
+#
+# There are no published versions yet. When there are, put this file in a folder of its own, save
+# your token in secrets/hass_token, change the two addresses and run: docker compose up -d
+services:
+  command-corrector:
+    image: ghcr.io/cheerpipe/wyoming-command-corrector:0.1
+    restart: unless-stopped
+    ports:
+      - "10310:10310"
+    environment:
+      STT_URI: tcp://192.168.1.20:10300
+      HASS_URI: http://192.168.1.10:8123
+      HASS_TOKEN_FILE: /run/secrets/hass_token
+      # Every other option is explained in docs/en/configuration.md
+      # MODE: observe
+    volumes:
+      - ./data:/data
+    secrets:
+      - hass_token
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  hass_token:
+    file: ./secrets/hass_token

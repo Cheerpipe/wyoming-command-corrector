@@ -1,6 +1,6 @@
 # Diseño de Wyoming Command Corrector
 
-Estado: propuesta para revisar. Todavía no hay código.
+Estado: implementado. Este documento describe lo que hace el programa. Lo que cambió respecto de la propuesta original, y por qué, está en la [sección 20](#20-qué-cambió-al-construirlo).
 
 ## 1. Qué problema resolvemos
 
@@ -54,21 +54,25 @@ Para Home Assistant es un STT más. Se agrega con la integración Wyoming y se e
 
 ```mermaid
 flowchart TD
-    A[Llega el texto final del STT] --> B{¿Home Assistant ya lo entiende?}
+    A[Llega el texto final del STT] --> B{¿La gramática local ya lo entiende?}
     B -- sí --> Z[Sale el texto original]
     B -- no --> C{¿Hay negación, pasado o condición?}
     C -- sí --> Z
     C -- no --> D[Separar en partes y aproximar cada una]
     D --> E{¿Hay una sola respuesta clara?}
     E -- no --> Z
-    E -- sí --> F{¿Home Assistant la entiende y apunta a algo real?}
+    E -- sí --> F{¿Home Assistant no entendía la original,<br/>y entiende la nueva como se esperaba?}
     F -- no --> Z
     F -- sí --> G[Sale el texto corregido]
 ```
 
-### 4.1 Preguntar primero
+### 4.1 Mirar primero si ya se entiende
 
-Home Assistant tiene un comando, `conversation/agent/homeassistant/debug`, que interpreta una frase sin ejecutarla. Revisa los disparadores de frases, las frases personalizadas y las oficiales. Es prácticamente la misma comprobación que hará después, por lo que, si ya entiende el texto, no hay nada que corregir. La única excepción son los disparadores con comodines, explicados en la sección 4.5.
+El corrector lleva dentro la gramática oficial, la misma que usa Home Assistant, armada con los nombres de tu casa. Si con ella la frase ya se entiende, no hay nada que corregir y el texto sale intacto en unos milisegundos, sin consultar a nadie. La única excepción son los disparadores con comodines, explicados en la sección 4.5.
+
+Hay frases que solo Home Assistant conoce, como las de `custom_sentences` si no montaste esa carpeta. Por eso, cuando el motor tiene una propuesta, se consultan **la original y la corregida en una sola pregunta**. Si Home Assistant ya entendía la original, gana la original.
+
+La consulta usa el comando `conversation/agent/homeassistant/debug`, que interpreta una frase sin ejecutarla. Revisa los disparadores de frases, las frases personalizadas y las oficiales.
 
 ### 4.2 Reglas de bloqueo
 
@@ -98,7 +102,9 @@ El resultado sería "enciende Velador". Cada parte tiene sus propias reglas:
 | Valor | Números, porcentajes y colores | Números exactos; colores, una letra |
 | Sobrante | Cortesías y muletillas | Hasta dos palabras desconocidas, con penalización |
 
-Los porcentajes son un punto de partida. Los valores definitivos saldrán de las pruebas, no de la intuición.
+Los porcentajes se comprobaron con los conjuntos de frases de la sección 13.
+
+Hay una protección más: **una palabra que ya significa otra cosa no se toma por un nombre parecido**. "Bathroom" y "bedroom" se parecen un 88 %, pero quien dice "bathroom" quiere decir baño, aunque en la casa no haya ninguno. Para eso cada idioma trae una lista de palabras comunes, y además cuentan las que ya existen en tu casa.
 
 El parecido entre nombres se mide de dos formas y se usa la mejor: letra por letra con RapidFuzz y por sonido. La comparación por sonido trata como casi iguales los pares que el STT suele confundir. En español son b/v, s/c/z, ll/y y la h muda. En inglés hay que definirlos aparte, porque los errores son otros.
 
@@ -128,7 +134,7 @@ Un comodín desconocido nunca impide cargar los demás disparadores.
 
 ### 4.6 Confirmar antes de enviar
 
-La frase armada se vuelve a consultar con Home Assistant. Debe entenderla y apuntar a una entidad real. Si la respuesta no convence, sale el texto original.
+La frase armada se consulta con Home Assistant, junto con la original. Debe entenderla, con la acción que se quiso y apuntando a la entidad o al área elegida. Si la respuesta no convence, sale el texto original.
 
 Si Home Assistant no responde, se aplica un criterio más duro: solo se corrige con un parecido de 92 % o más, un único candidato posible y una frase que la gramática oficial instalada en el contenedor reconozca.
 
@@ -175,9 +181,12 @@ flowchart TB
 ```text
 wyoming-command-corrector/
 ├── src/command_corrector/
-│   ├── __main__.py         Arranque y cierre ordenado
+│   ├── cli.py              Arranque, cierre ordenado y comandos
+│   ├── checks.py           Los comandos check y explain
+│   ├── health.py           El chequeo de salud, lo más liviano posible
 │   ├── settings.py         Variables de entorno, validadas al iniciar
 │   ├── service.py          Coordina los pasos de una corrección
+│   ├── grammar.py          Gramática oficial con los nombres de la casa
 │   ├── wyoming/            Sesiones, reenvío e información del STT
 │   ├── hass/               Cliente WebSocket, lectura y suscripciones
 │   ├── catalog/            Modelos de la casa e índices de búsqueda
@@ -186,7 +195,8 @@ wyoming-command-corrector/
 │   └── user_config/        Lectura y validación de tus archivos
 │       └── templates/      Plantillas explicadas: es.yaml y en.yaml
 ├── tests/
-│   ├── unit/  integration/  contract/
+│   ├── unit/  integration/  contract/  container/
+│   ├── fakes/              Un STT y un Home Assistant simulados
 │   └── datasets/           Frases de prueba con una casa inventada
 ├── rootfs/                 Servicios de s6-overlay
 ├── examples/               Compose para usar la imagen publicada
@@ -211,6 +221,9 @@ class Decision:
     score: float | None
     parts: tuple[PartMatch, ...]
     reason: str
+    check: Check | None   # lo que la confirmación tiene que demostrar
+    only_candidate: bool
+    confirmed_by: str
 ```
 
 El registro, las métricas y las pruebas salen de ahí. No hay una explicación armada aparte que pueda contradecir lo que realmente pasó.
@@ -229,7 +242,7 @@ Cada conexión de Home Assistant abre su propia conexión con el STT. Dos tareas
 | `transcribe` | Se reenvía; de forma opcional se agregan los nombres de la casa |
 | `transcript-start`, `transcript-chunk`, `transcript-stop` | Se reenvían sin corregir |
 | `transcript` | **Es el único texto que se corrige** |
-| `describe` / `info` | Se devuelve la información real del STT, con un nombre que permita distinguirlo |
+| `describe` / `info` | Se devuelve la información real del STT, con "with Command Corrector" al final del nombre para distinguirlo |
 | `error` | Se reenvía, para que Home Assistant no quede esperando |
 | Cualquier otro | Se reenvía tal cual, incluso si aparece en una versión futura |
 
@@ -238,7 +251,7 @@ Algunos detalles necesarios para que de verdad sea transparente:
 - **No se anuncian capacidades que el STT no tiene.** Streaming, detección de voz, ganancia y reducción de ruido se informan según lo que diga el STT.
 - **Los textos parciales no se corrigen.** Pueden cambiar a mitad de una palabra. Desde Wyoming 1.11 cada parcial reemplaza al anterior, y se respeta ese comportamiento.
 - **El orden se conserva.** `transcript` sale antes que `transcript-stop`, aunque la corrección tome unos milisegundos.
-- **Los cierres se propagan.** Si el STT corta sin transcribir, el cliente recibe un error. Si el cliente se va, se cierra la conexión con el STT.
+- **Los cierres se propagan.** Si el STT corta sin transcribir, o no se puede llegar a él, el cliente recibe un error en vez de quedar esperando. Si el cliente se va, se cierra la conexión con el STT.
 - **El audio lento frena al emisor.** No se guarda audio sin límite en memoria.
 
 En la versión 2026.12, la integración Wyoming de Home Assistant envía el audio en streaming, pero ignora los textos parciales y espera el definitivo. Reenviarlos deja el proxy preparado para cuando los use, y sirve desde ya a otros clientes.
@@ -247,7 +260,7 @@ En la versión 2026.12, la integración Wyoming de Home Assistant envía el audi
 
 Wyoming permite adjuntar una lista de nombres para que el STT los reconozca mejor (`transcript_names`, desde la versión 1.10). Home Assistant todavía no la envía, así que el corrector puede hacerlo. Es la mejora más natural de todas: el error que no se produce no hay que corregirlo.
 
-Estará **desactivado por omisión**, porque si tu STT funciona en la nube, los nombres de tus cosas saldrían de tu casa. La documentación lo explicará con claridad para que cada persona decida. También habrá un máximo de nombres, ya que algunos modelos empeoran con listas largas.
+Está **desactivado por omisión**, porque si tu STT funciona en la nube, los nombres de tus cosas saldrían de tu casa. La documentación lo explica para que cada persona decida. También hay un máximo de nombres, ya que algunos modelos empeoran con listas largas.
 
 ## 7. Lo que se obtiene de Home Assistant
 
@@ -270,7 +283,7 @@ Estará **desactivado por omisión**, porque si tu STT funciona en la nube, los 
 - Si el alias de una entidad coincide con el nombre de un área, se respeta lo que Home Assistant responda al confirmar la frase.
 - Un alias nuevo o modificado se aplica solo, sin reiniciar.
 
-**Las frases personalizadas** de la carpeta `custom_sentences` no se pueden pedir por la API. Se podrá montar esa carpeta en modo de solo lectura. Si no se monta, esas frases siguen funcionando cuando llegan bien escritas, pero no se corrige hacia ellas.
+**Las frases personalizadas** de la carpeta `custom_sentences` no se pueden pedir por la API. Se puede montar esa carpeta en modo de solo lectura. Si no se monta, esas frases siguen funcionando cuando llegan bien escritas, pero no se corrige hacia ellas.
 
 ### 7.1 Mantenerse al día
 
@@ -280,12 +293,13 @@ Estará **desactivado por omisión**, porque si tu STT funciona en la nube, los 
 4. Si llegan varios cambios seguidos, se esperan tres segundos y se actualiza una sola vez.
 5. Cada quince minutos se hace una revisión completa, por si algún cambio no generó aviso.
 6. Si se pierde la conexión, se reintenta con esperas cada vez más largas, hasta un minuto.
+7. Si Home Assistant rechaza el token, no se reintenta. Insistir podría hacer que bloquee la dirección del corrector; hay que cambiar el token y reiniciar.
 
 La última foto válida se guarda en `/data/cache`, con permisos solo para el usuario del contenedor. Si reinicias el corrector mientras Home Assistant está apagado, puede seguir trabajando con lo último que supo.
 
 ### 7.2 Permisos
 
-Home Assistant exige una cuenta de administrador para leer las entidades expuestas y las frases de disparadores. La documentación recomendará crear un usuario dedicado, de modo que su token se pueda revocar sin afectar nada más. El corrector solo lee e interpreta; nunca llama a servicios ni usa `conversation/process`, que sí ejecuta órdenes.
+Home Assistant exige una cuenta de administrador para leer las entidades expuestas y las frases de disparadores. La documentación recomienda crear un usuario dedicado, de modo que su token se pueda revocar sin afectar nada más. El corrector solo lee e interpreta; nunca llama a servicios ni usa `conversation/process`, que sí ejecuta órdenes. El cliente tiene una lista cerrada de comandos de lectura y rechaza cualquier otro.
 
 ### 7.3 Un límite conocido
 
@@ -350,7 +364,7 @@ Hay dos lugares, cada uno con su propósito. Las **variables de entorno** dicen 
 | `URI` | No | `tcp://0.0.0.0:10310` | Dirección donde escucha el corrector |
 | `LANGUAGES` | No | `es,en` | Idiomas que se cargan |
 | `MODE` | No | `correct` | `correct`, `observe` u `off` |
-| `MAX_DELAY_MS` | No | `300` | Demora máxima que puede agregar una corrección |
+| `MAX_DELAY_MS` | No | `500` | Demora máxima que puede agregar una corrección |
 | `SEND_NAMES_TO_STT` | No | `false` | Envía los nombres de la casa al STT |
 | `MAX_STT_NAMES` | No | `200` | Máximo de nombres enviados |
 | `ALLOW_SENSITIVE_ACTIONS` | No | `false` | Permite corregir órdenes que abren o desbloquean |
@@ -376,7 +390,7 @@ Lo normal debería ser **no necesitar ninguno**. El corrector tiene que ser úti
 | Frases personalizadas | La carpeta `custom_sentences` de Home Assistant, si se monta |
 | Cortesías, bloqueos y sonidos parecidos | Paquete del idioma |
 
-Los archivos quedan para lo que solo tú sabes: una expresión familiar, un error que tu STT repite o un comodín con valores propios. Habrá uno por idioma, `/data/es.yaml` y `/data/en.yaml`. Todas sus secciones son opcionales:
+Los archivos quedan para lo que solo tú sabes: una expresión familiar, un error que tu STT repite o un comodín con valores propios. Hay uno por idioma, `/data/es.yaml` y `/data/en.yaml`. Todas sus secciones son opcionales:
 
 | Sección | Para qué sirve |
 |---|---|
@@ -390,7 +404,7 @@ Los archivos quedan para lo que solo tú sabes: una expresión familiar, un erro
 
 **El archivo se explica solo.** Al abrirlo se ve para qué sirve cada sección, cuándo hace falta y un ejemplo listo para adaptar, sin tener que buscar la documentación. Todo viene comentado, así que para el corrector está vacío. Las líneas con `##` son explicaciones, y las que tienen un solo `#` son ejemplos que se activan quitando ese signo y el espacio que le sigue.
 
-Las plantillas ya están escritas: [español](../src/command_corrector/user_config/templates/es.yaml) e [inglés](../src/command_corrector/user_config/templates/en.yaml). Son la única fuente de esos ejemplos, y una prueba automática comprobará que cada uno siga funcionando al descomentarlo.
+Las plantillas ya están escritas: [español](../src/command_corrector/user_config/templates/es.yaml) e [inglés](../src/command_corrector/user_config/templates/en.yaml). Son la única fuente de esos ejemplos, y una prueba automática comprueba que cada uno siga funcionando al descomentarlo.
 
 No hay que confundir estos archivos con la carpeta `custom_sentences`. Esa carpeta pertenece a Home Assistant y ahí se define **qué hace** una frase. El corrector solo la lee, si la montas, para saber que esas frases existen.
 
@@ -402,7 +416,8 @@ Reglas de estos archivos:
 - **Se recargan al guardar**, sin reiniciar el contenedor.
 - **Un error no bota todo.** Se omite esa entrada, se avisa con el número de línea y el resto se aplica. Si el archivo entero no se puede leer, sigue vigente la versión anterior.
 - **Se avisan las contradicciones**: claves repetidas, listas inexistentes o un sinónimo que serviría tanto para encender como para apagar. En ese último caso, la palabra se ignora.
-- **Los archivos de `wyoming_rapidfuzz_proxy` siguen sirviendo.** Se aceptan `sentences`, `lists`, `expansion_rules` y `no_correct_patterns`. Gran parte de su contenido ya no hará falta, y al cargar se avisará qué entradas sobran porque Home Assistant ya las cubre.
+- **Los archivos de `wyoming_rapidfuzz_proxy` siguen sirviendo.** Se aceptan `sentences`, `lists`, `expansion_rules` y `no_correct_patterns`. Gran parte de su contenido ya no hace falta: las frases con nombres automáticos, como `enciende {name}`, se omiten con un aviso, y también se avisa cuántas frases ya tiene Home Assistant.
+- **`no`, `on` y `off` son palabras.** YAML suele convertirlas en verdadero o falso; aquí solo `true` y `false` lo son.
 
 El corrector puede escribir bien una frase, pero Home Assistant tiene que saber qué hacer con ella. Una frase nueva necesita un disparador, una frase personalizada o un `out` que Home Assistant ya entienda.
 
@@ -463,7 +478,7 @@ El script sigue estas reglas:
 
 ### Instalación manual
 
-Quien prefiera hacerlo a mano tendrá los mismos archivos que usa el script. `compose.yaml` está en la raíz y lee la configuración desde `.env`:
+Quien prefiera hacerlo a mano tiene los mismos archivos que usa el script. `compose.yaml` está en la raíz y lee la configuración desde `.env`:
 
 ```bash
 cp .env.example .env
@@ -472,28 +487,7 @@ mkdir -p data secrets
 docker compose up -d --build
 ```
 
-El `compose.yaml` se verá así:
-
-```yaml
-services:
-  command-corrector:
-    build: .
-    image: wyoming-command-corrector:local
-    restart: unless-stopped
-    ports:
-      - "${PORT:-10310}:10310"
-    env_file: .env
-    environment:
-      HASS_TOKEN_FILE: /run/secrets/hass_token
-    volumes:
-      - ./data:/data
-    secrets:
-      - hass_token
-
-secrets:
-  hass_token:
-    file: ./secrets/hass_token
-```
+El [`compose.yaml`](../compose.yaml) construye la imagen, publica el puerto, monta `data` y entrega el token como un secreto. Impide además que un proceso del contenedor gane privilegios.
 
 La imagen se construye en tu equipo, de modo que no hace falta ningún registro de imágenes. Cuando haya versiones publicadas, se podrá usar la imagen de GHCR sin clonar el repositorio.
 
@@ -513,7 +507,7 @@ Punto de partida, revisado el 29 de diciembre de 2026:
 | PyYAML | 6.0.5 |
 | s6-overlay | 3.2.3.2 |
 
-Una herramienta automática propondrá las actualizaciones, y cada una deberá pasar todas las pruebas. `hassil` y `home-assistant-intents` se mantendrán alineadas con las que use Home Assistant.
+Dependabot propone las actualizaciones, y cada una debe pasar todas las pruebas. `hassil` y `home-assistant-intents` se actualizan a mano, para mantenerlas iguales a las que usa Home Assistant.
 
 ## 12. Requisitos no funcionales
 
@@ -528,7 +522,7 @@ Una herramienta automática propondrá las actualizaciones, y cada una deberá p
 | Compatibilidad | Probado contra Home Assistant 2026.12.x real antes de cada versión |
 | Mantenimiento | Agregar un idioma no debería exigir cambios en el motor |
 
-**Sobre la demora.** En las mediciones previas, cada consulta a Home Assistant tomó entre 57 y 93 ms. Como una corrección puede necesitar dos consultas, un límite de 150 ms quedaría muy justo; por eso el valor inicial es 300 ms. Si se cumple el plazo, sale el texto original. La conexión con Home Assistant permanece abierta para no sumar tiempo en cada frase.
+**Sobre la demora.** La mayoría de las frases se resuelve sin consultar a nadie, en unos 9 ms. Una corrección hace una sola consulta. Medido contra una casa real, el total fue de 162 ms en la mitad de los casos, 266 ms en el 95 % y 374 ms en el peor. Con el límite de 300 ms propuesto al comienzo, algunas correcciones buenas se habrían perdido; por eso el valor inicial es 500 ms. Si se cumple el plazo, sale el texto original. La conexión con Home Assistant permanece abierta para no sumar tiempo en cada frase.
 
 ## 13. Cómo sabremos que funciona
 
@@ -562,8 +556,18 @@ Los prototipos se midieron con una casa real y errores simulados en español:
 |---|---|---|
 | Proxy anterior | 85 de 114 | 33 de 76 |
 | Mejor prototipo | 107 de 114 | 2 de 76 |
+| **Motor actual** | **113 de 114** | **0 de 76** |
 
-El motor nuevo tiene que superar al prototipo en ambas columnas. Para el inglés todavía no hay una medición; lo primero será crearla y exigir un nivel equivalente.
+Con las casas inventadas, y sobre las frases reservadas:
+
+| Medición | Meta | Español | Inglés |
+|---|---|---|---|
+| Órdenes con errores bien resueltas | 94 % o más | 96,0 % (48 de 50) | 98,1 % (53 de 54) |
+| Frases que no debían actuar y actuaron | 2,6 % o menos | 1,8 % (1 de 56) | 0 % (0 de 55) |
+| Acciones invertidas | 0 | 0 | 0 |
+| Acciones delicadas sin permiso | 0 | 0 | 0 |
+| Órdenes bien escritas alteradas | 0 | 0 | 0 |
+| Tiempo del motor con 500 entidades, 95 % de los casos | menos de 5 ms | 2,9 ms | 1,2 ms |
 
 Ninguna versión se publica si empeora alguno de los dos números, y las frases peligrosas pesan más que los aciertos. Los errores simulados tampoco bastan: antes de la versión 1.0 habrá un período en modo `observe` con voz real.
 
@@ -572,14 +576,16 @@ Ninguna versión se publica si empeora alguno de los dos números, y las frases 
 Un registro normal dice qué pasó sin revelar qué se dijo:
 
 ```text
-Corrección aplicada: nombre aproximado (91 %), confirmada por Home Assistant, 84 ms
-Sin cambios: frase negada
-Sin cambios: dos candidatos muy parecidos
+Corrected: approximate match (91%), confirmed by Home Assistant, 162 ms
+No changes: it is not an order: negation, past, condition, reminder or question, 9 ms
+No changes: Home Assistant understands it, 9 ms
 ```
+
+Los mensajes están en inglés, como los de Home Assistant y su comunidad, para que se puedan buscar y compartir. La documentación en español explica cada uno.
 
 Con `LOG_TRANSCRIPTS=true` se agregan la frase original, el resultado y las partes. La opción sirve para diagnosticar y deja un aviso al arrancar, para que no quede encendida por olvido.
 
-También habrá un comando para probar una frase sin hablar:
+También hay un comando para probar una frase sin hablar, y otro, `check`, para probar las conexiones:
 
 ```bash
 docker compose exec command-corrector command-corrector explain "ensiende la lus del belador"
@@ -642,11 +648,25 @@ Home Assistant 2026.12 ya incluye un mecanismo propio de aproximación, llamado 
 2. **Conexión con Home Assistant.** Lectura, actualización automática, consulta previa y confirmación.
 3. **Proxy Wyoming.** Reenvío completo, streaming, cortes y tiempo límite.
 4. **Contenedor y documentación.** s6-overlay, imágenes, guías y ejemplos.
-5. **Prueba en una casa real.** Primero en modo `observe`, después corrigiendo, en paralelo con el proxy anterior y en otro puerto. Volver atrás consiste en elegir de nuevo el STT previo.
-6. **Versión 1.0.** Publicación con español e inglés.
+5. **Prueba en una casa real** (pendiente). Primero en modo `observe`, después corrigiendo, en paralelo con el proxy anterior y en otro puerto. Volver atrás consiste en elegir de nuevo el STT previo.
+6. **Versión 1.0** (pendiente). Publicación con español e inglés.
 
 ## 19. Decisiones pendientes
 
 - **Licencia.** Se sugiere Apache 2.0, la misma de varias herramientas de voz de Home Assistant.
 - **App de Home Assistant.** El diseño parte por Docker y no impide empaquetarlo después como app. Falta decidir si entra en la versión 1.0.
 - **Visibilidad.** El repositorio es privado. Conviene revisar todo el historial antes de hacerlo público.
+
+## 20. Qué cambió al construirlo
+
+| Propuesta | Lo que se hizo | Motivo |
+|---|---|---|
+| Preguntar a Home Assistant si entiende la frase y, después, volver a preguntar por la corregida | Mirar primero la gramática local, y hacer una sola consulta con ambas frases | Las frases correctas y la conversación ya no esperan a la red, y una corrección necesita la mitad de las consultas |
+| Límite de 300 ms | 500 ms | En una casa real una corrección llegó a tomar 374 ms |
+| Un nombre se acepta con un parecido de 80 % | Lo mismo, salvo que la palabra ya signifique otra cosa | "Bathroom" terminaba convertido en "bedroom" |
+| Registro en español | Registro y comandos en inglés | Los comparten todas las personas, y el resto del ecosistema está en inglés |
+| Reintentar siempre la conexión | No insistir con un token rechazado | Home Assistant puede bloquear la dirección tras varios intentos fallidos |
+| Los comandos de lectura del plan | Se agregan `get_config` y `auth/current_user` | El primero dice si Home Assistant terminó de iniciar y su idioma; el segundo, si el usuario es administrador |
+| "On" y "off" no se corrigen si hay dudas | Además, "of", "or" y parecidas junto a "turn" nunca se corrigen | Están a la misma distancia de las dos |
+
+También quedó a la vista un límite: el conjunto de frases en español es más difícil en su grupo reservado que en el de ajuste, y ahí hubo una frase que actuó sin deber hacerlo. Está dentro de la meta y se informa tal cual; no se revisó cuál fue, para no ajustar el motor mirando ese grupo.
