@@ -1,0 +1,91 @@
+# An invented home. Nothing here belongs to a real one.
+language: es
+floors:
+  - {id: primero, names: [Primer piso, planta baja]}
+  - {id: segundo, names: [Segundo piso, planta alta]}
+areas:
+  - {id: cocina, names: [Cocina], floor: primero}
+  - {id: comedor, names: [Comedor], floor: primero}
+  - {id: sala, names: [Sala, living], floor: primero}
+  - {id: pasillo, names: [Pasillo], floor: segundo}
+  - {id: bano, names: [Baño de visitas], floor: primero}
+  - {id: principal, names: [Dormitorio principal, pieza grande], floor: segundo}
+  - {id: tomas, names: [Dormitorio de Tomás], floor: segundo}
+  - {id: escritorio, names: [Escritorio, oficina], floor: segundo}
+  - {id: terraza, names: [Terraza], floor: primero}
+  - {id: garaje, names: [Garaje], floor: primero}
+  - {id: lavadero, names: [Lavadero], floor: primero}
+entities:
+  - {id: light.cocina_techo, names: [Lámpara de techo], area: cocina}
+  - {id: light.comedor_techo, names: [Lámpara de techo], area: comedor}
+  - {id: light.cocina_meson, names: [Luces del mesón, luz del mesón], area: cocina}
+  - {id: light.comedor_colgante, names: [Lámpara colgante], area: comedor}
+  - {id: light.sala_pie, names: [Lámpara de pie], area: sala}
+  - {id: light.sala_repisa_izquierda, names: [Repisa izquierda], area: sala}
+  - {id: light.sala_repisa_derecha, names: [Repisa derecha], area: sala}
+  - {id: light.sala_cuadro, names: [Foco del cuadro], area: sala}
+  - {id: light.pasillo, names: [Luz del pasillo], area: pasillo}
+  - {id: light.pasillo_foco_1, names: [Foco 1], area: pasillo}
+  - {id: light.pasillo_foco_2, names: [Foco 2], area: pasillo}
+  - {id: light.velador, names: [Velador], area: principal}
+  - {id: light.velador_lectura, names: [Velador de lectura], area: principal}
+  - {id: light.luna, names: [Luna], area: tomas}
+  - {id: light.estrellas, names: [Estrellas], area: tomas}
+  - {id: light.flexo, names: [Flexo, lámpara del escritorio], area: escritorio}
+  - {id: light.guirnalda, names: [Guirnalda, luces de colores], area: terraza}
+  - {id: light.faroles, names: [Faroles], area: terraza}
+  - {id: light.tubo_garaje, names: [Tubo del garaje], area: garaje}
+  - {id: light.espejo, names: [Espejo], area: bano}
+  - {id: switch.cafetera, names: [Cafetera, máquina de café], area: cocina}
+  - {id: switch.hervidor, names: [Hervidor], area: cocina}
+  - {id: switch.enchufe_escritorio, names: [Enchufe del escritorio], area: escritorio}
+  - {id: switch.impresora, names: [Impresora], area: escritorio}
+  - {id: switch.calefactor, names: [Calefactor], area: bano}
+  - {id: switch.bomba_piscina, names: [Bomba de la piscina], area: terraza}
+  - {id: switch.riego, names: [Riego del jardín], area: terraza}
+  - {id: switch.humidificador, names: [Humidificador], area: tomas}
+  - {id: switch.lavadora, names: [Lavadora], area: lavadero}
+  - {id: switch.cargador_auto, names: [Cargador del auto], area: garaje}
+  - {id: fan.ventilador, names: [Ventilador], area: principal}
+  - {id: fan.extractor, names: [Extractor], area: cocina}
+  - {id: climate.aire, names: [Aire acondicionado], area: sala}
+  - {id: climate.calefaccion, names: [Calefacción], area: pasillo}
+  - {id: media_player.tele, names: [Televisor, tele], area: sala, device_class: tv}
+  - {id: media_player.parlante_cocina, names: [Parlante de la cocina], area: cocina, device_class: speaker}
+  - {id: media_player.radio, names: [Radio del baño], area: bano, device_class: speaker}
+  - {id: media_player.barra, names: [Barra de sonido], area: sala, device_class: speaker}
+  - {id: cover.persiana_sala, names: [Persiana de la sala], area: sala, device_class: blind}
+  - {id: cover.cortina, names: [Cortina del dormitorio], area: principal, device_class: curtain}
+  - {id: cover.toldo, names: [Toldo], area: terraza, device_class: awning}
+  - {id: cover.persiana_escritorio, names: [Persiana del escritorio], area: escritorio, device_class: blind}
+  - {id: cover.porton, names: [Portón del garaje], area: garaje, device_class: garage}
+  - {id: cover.reja, names: [Reja], area: terraza, device_class: gate}
+  - {id: lock.principal, names: [Cerradura principal], area: pasillo}
+  - {id: lock.entrada, names: [Puerta de entrada], area: pasillo}
+  - {id: scene.cine, names: [Modo cine], area: sala}
+  - {id: scene.cena, names: [Cena romántica], area: comedor}
+  - {id: scene.juegos, names: [Noche de juegos], area: sala}
+  - {id: scene.desayuno, names: [Desayuno], area: cocina}
+  - {id: script.limpieza, names: [Rutina de limpieza]}
+  - {id: script.regar, names: [Regar plantas]}
+  - {id: script.aviso_cena, names: [Aviso de cena]}
+  - {id: vacuum.aspiradora, names: [Aspiradora, Robotina], area: lavadero}
+  - {id: sensor.exterior, names: [Temperatura exterior], area: terraza, device_class: temperature}
+  - {id: binary_sensor.ventana_bano, names: [Ventana del baño], area: bano, device_class: window}
+  - {id: switch.sin_nombre, names: [], area: garaje}
+triggers:
+  - "hora de dormir"
+  - "buenas noches"
+  - "(estoy|estamos) llegando"
+  - "[activa] [el] modo (fiesta|carrete)"
+  - "limpia {area}"
+  - "agrega {producto} a la despensa"
+  - "alimenta al {mascota}"
+  - "me voy de la casa"
+  - "(hace|tengo) [mucho] (frío|calor)"
+  - "qué hay para comer"
+  - "abre el portón grande"
+  - "pon música en {areas}"
+  - "llegó la visita"
+  - "apaga todo"
+  - "no molestar"

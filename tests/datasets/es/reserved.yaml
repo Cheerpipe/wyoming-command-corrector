@@ -1,0 +1,127 @@
+# Reserved phrases: 30 % of every group, drawn at random before the engine existed.
+# Do not read them to adjust the engine. The harness only shows their totals.
+# commands: what was heard => a sentence that means what was said.
+# keep: phrases that must leave exactly as they came in.
+commands:
+  letters:
+  - apaga la guirlanda => apaga la guirnalda
+  - enciende el espeho => enciende el espejo
+  - enciende la maquina de cafe => enciende la máquina de café
+  - enciende la makina de café => enciende la máquina de café
+  - prende el erbidor => prende el hervidor
+  - apaga el hervido => apaga el hervidor
+  - enciende el calefator => enciende el calefactor
+  - apaga el cale factor => apaga el calefactor
+  - enciende la bomba de la pisina => enciende la bomba de la piscina
+  - prende la lavaroda => prende la lavadora
+  - prende el aire acondisionado => prende el aire acondicionado
+  - apaga el aire acondicionao => apaga el aire acondicionado
+  - apaga el televiso => apaga el televisor
+  - prende el telebisor => prende el televisor
+  - ensiende el parlante de la cosina => enciende el parlante de la cocina
+  - apaga la bara de sonio => apaga la barra de sonido
+  - apaga el belador de lectura => apaga el velador de lectura
+  - ensiende la luna => enciende luna
+  spaces:
+  - enciende el vela dor => enciende el velador
+  - apagala lámpara de pie => apaga la lámpara de pie
+  - prende la gui rnalda => prende la guirnalda
+  - apaga la lámparacolgante => apaga la lámpara colgante
+  areas:
+  - apaga las luces del garage => apaga las luces del garaje
+  - apaga las luces del dormitorio de tomas => apaga las luces del dormitorio de Tomás
+  - prende las luces de la pieza gramde => prende las luces de la pieza grande
+  - apaga las luces del escrit orio => apaga las luces del escritorio
+  others:
+  - activa modo sine => activa modo cine
+  - activa noche de guegos => activa noche de juegos
+  - activa desalluno => activa desayuno
+  - ejecuta aviso de sena => ejecuta aviso de cena
+  - habre la persiana del escritorio => abre la persiana del escritorio
+  - pon el briyo del velador al 40 por ciento => pon el brillo de velador al 40%
+  - pon el volumen del parlamte de la cocina a 50 => pon el volumen de parlante de la cocina al 50%
+  - pausa la rradio del baño => pausa la radio del baño
+  - devuelve la aspiradola a la base => devuelve la aspiradora a la base
+  - manda la rovotina a la base => devuelve robotina a la base
+  extra:
+  - enciende la repisa derecha entonces => enciende la repisa derecha
+  - a ver prende el flexo => prende el flexo
+  - eh apaga los faroles => apaga los faroles
+  - apaga el hervidor al tiro => apaga el hervidor
+  - quiero que enciendas la impresora => enciende la impresora
+  - bueno apaga la televisor => apaga el televisor
+  room:
+  - apaga la lus => apaga la luz
+  - habre las persianas => abre las persianas
+  triggers:
+  - hora de dormil => hora de dormir
+  - estoy yegando => estoy llegando
+  - estamos llegamdo => estamos llegando
+  - me voy de la caza => me voy de la casa
+  wildcards:
+  - limpia el escritodio => limpia el escritorio
+  - agrega arroz a la despenza => agrega arroz a la despensa
+keep:
+  correct:
+  - enciende el velador
+  - prende la cafetera
+  - apaga las luces de la cocina
+  - activa modo cine
+  - activa la escena cena romántica
+  - abre la persiana de la sala
+  - cierra la cortina del dormitorio
+  - cambia el color de la guirnalda a azul
+  - devuelve la aspiradora a la base
+  - buenas noches
+  chat:
+  - buenas tardes
+  - buenos días
+  - tengo hambre
+  - tengo sueño
+  - estoy leyendo
+  - cuéntame un chiste
+  - cuánto es quince por ocho
+  - cuál es la capital de Perú
+  - pon algo de música para estudiar
+  - quién escribió don quijote
+  - me gusta el velador nuevo
+  - me voy de vacaciones
+  - llegó la primavera
+  - el televisor es muy grande
+  other_devices:
+  - apaga el computador
+  - apaga el despertador
+  - enciende la vela
+  - enciende las luces del sótano
+  - apaga las luces del ático
+  - apaga el foco 3
+  - ejecuta rutina de ejercicio
+  open_wildcards:
+  - alimenta al perro de la vecina
+  - limpia el parabrisas
+  danger:
+  - apagó el televisor
+  - prendieron la cafetera
+  - apagaron las luces de la cocina
+  - olvidé apagar el calefactor
+  - está apagado el ventilador
+  - apaga el velador a las diez
+  - enciende la cafetera a las siete
+  - apaga las luces de la cocina después de cenar
+  - apaga la calefacción hasta mañana
+  - antes de apagar el televisor avísame
+  - apagar el velador es buena idea
+  - encender la cafetera cuesta mucho
+  - enciende el velador y la guirnalda
+  - creo que apagaste la cafetera
+  - mi hijo apaga el velador
+  - tienes que evitar encender la bomba de la piscina
+  danger_misheard:
+  - no ensiendas la cafetela
+  - apaga el belador en una ora
+  - quien apago el belador
+  - deja de ensender la inpresora
+  sensitive:
+  - habre la puerta de entrada
+  - abre la puelta de entrada
+  - abre la cerradura prinsipal

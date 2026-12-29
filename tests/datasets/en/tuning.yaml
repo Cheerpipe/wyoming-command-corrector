@@ -1,0 +1,283 @@
+# Phrases used while adjusting the engine.
+# commands: what was heard => a sentence that means what was said.
+# keep: phrases that must leave exactly as they came in.
+commands:
+  letters:
+  - turn on the floor lamb => turn on the floor lamp
+  - turn on the beside lamp => turn on the bedside lamp
+  - turn off the bed side lamb => turn off the bedside lamp
+  - switch on the ceiling lamb => switch on the ceiling lamp
+  - turn off the sealing lamp => turn off the ceiling lamp
+  - turn on the left shelve => turn on the left shelf
+  - turn on the rite shelf => turn on the right shelf
+  - turn off the picture spot light => turn off the picture spotlight
+  - turn on the pitcher spotlight => turn on the picture spotlight
+  - turn off the haul sconce => turn off the hall sconce
+  - turn on the moon lamb => turn on the moon lamp
+  - turn off the mune lamp => turn off the moon lamp
+  - turn on the star projecter => turn on the star projector
+  - turn on the desk lamb => turn on the desk lamp
+  - switch off the desk clamp => switch off the desk lamp
+  - turn on the strings lights => turn on the string lights
+  - turn off the ferry lights => turn off the fairy lights
+  - turn off the lantern => turn off the lanterns
+  - turn on the lanturns => turn on the lanterns
+  - turn off the workbench lied => turn off the workbench light
+  - turn on the mirrow light => turn on the mirror light
+  - turn off the coffe maker => turn off the coffee maker
+  - turn on the expresso machine => turn on the espresso machine
+  - turn on the kettel => turn on the kettle
+  - turn off the cattle => turn off the kettle
+  - turn on the prints her => turn on the printer
+  - turn off the prinder => turn off the printer
+  - turn on the space eater => turn on the space heater
+  - turn off the space heather => turn off the space heater
+  - turn on the pool pomp => turn on the pool pump
+  - turn off the pull pump => turn off the pool pump
+  - turn off the sprinkles => turn off the sprinklers
+  - turn on the humidifyer => turn on the humidifier
+  - turn off the humidity fire => turn off the humidifier
+  - turn off the car charter => turn off the car charger
+  - turn on the power stripe => turn on the power strip
+  - turn off the ceiling fun => turn off the ceiling fan
+  - turn on the sealing fan => turn on the ceiling fan
+  - turn on the exhaust van => turn on the exhaust fan
+  - turn off the exost fan => turn off the exhaust fan
+  - turn on the thermostate => turn on the thermostat
+  - turn off the air condition her => turn off the air conditioner
+  - turn on the air conditioned => turn on the air conditioner
+  - turn on the kitchin speaker => turn on the kitchen speaker
+  - turn off the kitchen speakers => turn off the kitchen speaker
+  - turn on the bathroom raido => turn on the bathroom radio
+  - tern on the desk lamp => turn on the desk lamp
+  - tirn off the kettle => turn off the kettle
+  split:
+  - turn the floor lamb off => turn the floor lamp off
+  - turn the beside lamp on => turn the bedside lamp on
+  - switch the desk lamb on => switch the desk lamp on
+  - turn the lanterm off => turn the lanterns off
+  - turn the kettel on => turn the kettle on
+  - switch the space eater off => switch the space heater off
+  - turn the star projecter on please => turn the star projector on
+  spaces:
+  - turnon the desk lamp => turn on the desk lamp
+  - turnoff the kettle => turn off the kettle
+  - turn off the desklamp => turn off the desk lamp
+  - turn on the floorlamp => turn on the floor lamp
+  - turn off the lan terns => turn off the lanterns
+  - turn on the therm ostat => turn on the thermostat
+  - turn off the poolpump => turn off the pool pump
+  areas:
+  - turn off the lights in the kitchin => turn off the lights in the kitchen
+  - turn on the kitchen lites => turn on the lights in the kitchen
+  - turn on the lights in the dinning room => turn on the lights in the dining room
+  - turn off the dinning room lights => turn off the lights in the dining room
+  - turn on the lights in the nursary => turn on the lights in the nursery
+  - turn on the lights on the portch => turn on the lights on the porch
+  - turn off the lights in the master bed room => turn off the lights in the master bedroom
+  - turn on the master bedrum lights => turn on the lights in the master bedroom
+  - turn on the backyart lights => turn on the lights in the backyard
+  - turn the kitchen lites off => turn off the lights in the kitchen
+  others:
+  - activate moovie night => activate movie night
+  - activate romantic diner => activate romantic dinner
+  - activate game knight => activate game night
+  - run cleaning routing => run cleaning routine
+  - run the cleening routine => run cleaning routine
+  - run water the plant => run water the plants
+  - run dinner bill => run dinner bell
+  - close the living rum blinds => close the living room blinds
+  - close the bedroom curtain => close the bedroom curtains
+  - open the awening => open the awning
+  - set the brightness of the floor lamb to 30 percent => set floor lamp brightness to 30%
+  - dim the moon lamb to 20% => set moon lamp brightness to 20%
+  - set the lantern to blue => set lanterns to blue
+  - set the floor lamp to purpel => set floor lamp to purple
+  - make the string light red => set string lights to red
+  - change the moon lamb to green => set moon lamp to green
+  - set televison volume to 30% => set television volume to 30%
+  - set the sound bar volume to 15 percent => set soundbar volume to 15%
+  - set the volume of the kitchen speeker to 50% => set kitchen speaker volume to 50%
+  - set the kitchen speaker volum to 25% => set kitchen speaker volume to 25%
+  - pause the televison => pause television
+  - paws the television => pause television
+  - return the robot vacume to base => return robot vacuum to base
+  - return robot back you um to base => return robot vacuum to base
+  - return dusti to base => return dusty to base
+  extra:
+  - hey turn on the floor lamb => turn on the floor lamp
+  - please turn off the coffee makers => turn off the coffee maker
+  - can you turn on the desk lamb => turn on the desk lamp
+  - okay turn on the lantern => turn on the lanterns
+  - turn off the kettel right now => turn off the kettle
+  - turn on the beside lamp for me => turn on the bedside lamp
+  - honey turn off the printer => turn off the printer
+  - I want you to turn on the pool pump => turn on the pool pump
+  - I need you to turn off the space eater => turn off the space heater
+  - just turn off the desk lamp okay => turn off the desk lamp
+  - go ahead and turn on the coffee maker => turn on the coffee maker
+  - would you mind turning off the kettle => turn off the kettle
+  - so turn on the string lights => turn on the string lights
+  - quickly turn off the exhaust fan => turn off the exhaust fan
+  room:
+  - turn on the lite => turn on the light
+  - turn off the lites => turn off the lights
+  - set the brightnes to 30% => set the brightness to 30%
+  - clothes the blinds => close the blinds
+  triggers:
+  - good knight => good night
+  - time for bad => time for bed
+  - I'm leafing => I'm leaving
+  - were leaving => we're leaving
+  - party mod => party mode
+  - it's so called in here => it's so cold in here
+  - its hot in hear => it's hot in here
+  - whats for diner => what's for dinner
+  - turn everything of => turn everything off
+  wildcards:
+  - clean the kitchin => clean the kitchen
+  - cleen the garage => clean the garage
+  - play musik in the garage => play music in the garage
+  - add rice to the pantree => add rice to the pantry
+  - feet the cat => feed the cat
+keep:
+  correct:
+  - turn on the floor lamp
+  - turn off the bedside lamp
+  - turn the desk lamp on
+  - switch off the espresso machine
+  - turn on spot 1
+  - turn off spot 2
+  - turn on the living room lights
+  - turn on the lights in the lounge
+  - turn off the lights upstairs
+  - run cleaning routine
+  - open the garage door
+  - unlock the front door
+  - set bedside lamp brightness to 40%
+  - set the floor lamp to blue
+  - set television volume to 30%
+  - pause the television
+  - return robot vacuum to base
+  - turn on the reading light in the study
+  - please turn off the ceiling fan
+  - good night
+  - turn everything off
+  - it's cold in here
+  - clean the kitchen
+  - do not disturb
+  chat:
+  - thank you
+  - thanks
+  - good morning
+  - good evening
+  - I'm cooking
+  - who won the game last night
+  - what can I cook with chicken
+  - what is fifteen times eight
+  - call my mom
+  - where is my phone
+  - recommend a movie
+  - what's the capital of Peru
+  - never mind
+  - cancel that
+  - my head hurts
+  - play some music for studying
+  - who wrote moby dick
+  - how many grams are in a cup
+  - the coffee maker is dirty
+  - I like the new lamp
+  - the mirror broke
+  - let's go to the movies tonight
+  - pay the light bill
+  - spring is here
+  - what's on tv
+  - give me a bread recipe
+  - sing me a song
+  - tomorrow is a holiday
+  - the television is huge
+  - come on let's go
+  - hold on a second
+  - I'm off to work
+  - time for lunch
+  - guess who is here
+  other_devices:
+  - turn off the toaster
+  - turn on the oven
+  - turn off the tablet
+  - turn on the fireplace
+  - turn off the computer
+  - turn off the alarm clock
+  - turn on the candle
+  - turn on the grill
+  - turn on the middle shelf
+  - turn off spot 3
+  - activate airplane mode
+  - open the window
+  - set the bedside lamp to
+  - turn on
+  - turn off the lamp
+  - turn of the desk lamp
+  - turn or the kettle
+  open_wildcards:
+  - add milk to the pantry
+  - add paper towels to the pantry
+  - feed the parrot
+  - feed the neighbor's dog
+  - clean the windshield
+  - play music in the car
+  danger:
+  - don't turn off the bedside lamp
+  - do not turn on the coffee maker
+  - they turned on the space heater
+  - I just turned off the kettle
+  - the string lights turned off
+  - the washing machine turns off by itself
+  - remind me to turn off the coffee maker
+  - remind me to turn on the sprinklers
+  - let me know when the washing machine turns off
+  - I forgot to turn off the space heater
+  - I left the television on
+  - is the ceiling fan off
+  - who turned on the television
+  - why did the washing machine turn off
+  - when did the sprinklers turn on
+  - how do I turn on the humidifier
+  - how much power does the coffee maker use
+  - turn off the bedside lamp in an hour
+  - turn off the bedside lamp when the movie ends
+  - turn on the coffee maker at seven
+  - turn on the coffee maker tomorrow
+  - turn on the sprinklers if it doesn't rain
+  - turn off the kitchen lights after dinner
+  - turn off the television in ten minutes
+  - avoid turning off the humidifier
+  - turning off the bedside lamp is a good idea
+  - turning on the coffee maker costs a lot
+  - I don't want you to turn off the television
+  - you should never turn on the space heater
+  - the bedside lamp is still off
+  - turn off the kitchen lights and turn on the desk lamp
+  - turn on the desk lamp and turn off the kettle
+  - if you turn off the desk lamp I will fall asleep
+  - I think you turned off the coffee maker
+  - turn on the desk lamp off
+  danger_misheard:
+  - don't turn off the beside lamb
+  - dont turn on the coffee makers
+  - I turned off the beside lamp
+  - remind me to turn off the coffee make her
+  - turn off the beside lamp in a hour
+  - turn off the beside lamp when the movie end
+  - turn on the coffee makers at seven
+  - who turned off the beside lamp
+  - turn on or off the beside lamp
+  - d activate the movie knight
+  - turn the floor lamb
+  sensitive:
+  - open the garage store
+  - open the garaje door
+  - open the side gait
+  - unlock the front store
+  - unlock the frond door
+  - unlock the back door look

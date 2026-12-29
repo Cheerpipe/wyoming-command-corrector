@@ -1,0 +1,131 @@
+# Reserved phrases: 30 % of every group, drawn at random before the engine existed.
+# Do not read them to adjust the engine. The harness only shows their totals.
+# commands: what was heard => a sentence that means what was said.
+# keep: phrases that must leave exactly as they came in.
+commands:
+  letters:
+  - turn off the flore lamp => turn off the floor lamp
+  - turn on the countr lights => turn on the counter lights
+  - turn off the counter light => turn off the counter lights
+  - turn on the pendent light => turn on the pendant light
+  - turn off the pendant lite => turn off the pendant light
+  - turn off the write shelf => turn off the right shelf
+  - turn on the hall scones => turn on the hall sconce
+  - turn off the star protector => turn off the star projector
+  - turn on the fairy lites => turn on the fairy lights
+  - turn on the work bench light => turn on the workbench light
+  - turn off the miror light => turn off the mirror light
+  - turn on the coffee make her => turn on the coffee maker
+  - turn off the espreso machine => turn off the espresso machine
+  - turn on the sprinkler => turn on the sprinklers
+  - turn on the washing machin => turn on the washing machine
+  - turn off the washing mashine => turn off the washing machine
+  - turn on the car charge her => turn on the car charger
+  - turn off the televison => turn off the television
+  - turn on the sound bar => turn on the soundbar
+  - turn off the soundbarr => turn off the soundbar
+  split:
+  - turn the coffee makers off => turn the coffee maker off
+  - turn the sealing fan off => turn the ceiling fan off
+  - turn the sprinkles off now => turn the sprinklers off
+  spaces:
+  - turn on the humid ifier => turn on the humidifier
+  - turn off the pool pumpp => turn off the pool pump
+  - turn on the wash ing machine => turn on the washing machine
+  areas:
+  - turn off the lights in the living rum => turn off the lights in the living room
+  - turn off the lights in the hall way => turn off the lights in the hallway
+  - turn off the lights in the garbage => turn off the lights in the garage
+  - turn off the lights in the offis => turn off the lights in the office
+  others:
+  - activate movie knight => activate movie night
+  - activate sun rise => activate sunrise
+  - open the living room blind => open the living room blinds
+  - open the bed room curtains => open the bedroom curtains
+  - close the study shape => close the study shade
+  - clothes the living room blinds => close the living room blinds
+  - set beside lamp brightness to 40% => set bedside lamp brightness to 40%
+  - set the desk lamb to fifty percent => set desk lamp brightness to 50%
+  - set the desk lamp brightnes to 70% => set desk lamp brightness to 70%
+  - pause the bathroom ratio => pause bathroom radio
+  extra:
+  - could you please turn off the sealing fan => turn off the ceiling fan
+  - um turn off the televison => turn off the television
+  - turn on the fairy lights again => turn on the fairy lights
+  - turn off the star projector dude => turn off the star projector
+  - alright turn off the lights in the kitchin thanks => turn off the lights in the kitchen
+  - activate movie night please => activate movie night
+  room:
+  - tern off the lights => turn off the lights
+  - turn the lites off => turn the lights off
+  triggers:
+  - start party thyme => start party time
+  - guest are here => guests are here
+  - do not disturbed => do not disturb
+  - I'm hone => I'm home
+  wildcards:
+  - clean the dinning room => clean the dining room
+  - play music in the kitchin => play music in the kitchen
+keep:
+  correct:
+  - turn the kettle off
+  - switch on the coffee maker
+  - turn off the lights in the kitchen
+  - activate movie night
+  - open the living room blinds
+  - close the bedroom curtains
+  - lock the front door
+  - turn off the lights
+  - what time is it
+  - set a timer for ten minutes
+  chat:
+  - hello
+  - how are you
+  - I'm hungry
+  - I'm reading
+  - it's raining
+  - tell me a joke
+  - there's a full moon tonight
+  - look at the stars
+  - dinner was great
+  - it hasn't rained in a while
+  - I'm going on vacation
+  - how much is a dollar worth
+  - it's tea time
+  - we're ready
+  other_devices:
+  - turn on the game console
+  - turn off the lights in the basement
+  - turn off the lights in the attic
+  - run exercise routine
+  - pause the dishwasher
+  - turn off
+  - turn the desk lamp
+  open_wildcards:
+  - add lanturns to the pantry
+  - add candels to the pantry
+  danger:
+  - never turn off the humidifier
+  - I already turned off the bedside lamp
+  - I turned on the coffee maker
+  - she turned off the television
+  - someone turned off the kitchen lights
+  - did I turn off the printer
+  - is the hall sconce on
+  - turn off the bedside lamp at ten
+  - turn off the thermostat until tomorrow
+  - stop turning on the printer
+  - before you turn off the television tell me
+  - turn on the desk lamp and the string lights
+  - the lanterns stayed on
+  - my son turns off the bedside lamp
+  - the cat turned on the floor lamp
+  danger_misheard:
+  - is the hall scones on
+  - already turned off the kettel
+  - stop turning on the prinder
+  - turn of the floor lamb
+  sensitive:
+  - open the big gait
+  - open the front dor
+  - un lock the front door

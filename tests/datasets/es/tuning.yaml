@@ -1,0 +1,271 @@
+# Phrases used while adjusting the engine.
+# commands: what was heard => a sentence that means what was said.
+# keep: phrases that must leave exactly as they came in.
+commands:
+  letters:
+  - ensiende el belador => enciende el velador
+  - enciende el velado => enciende el velador
+  - apaga el beladol => apaga el velador
+  - apaga la lampara de tecjo => apaga la lámpara de techo
+  - prende la lampara colgamte => prende la lámpara colgante
+  - prende la lanpara de pie => prende la lámpara de pie
+  - enciende la repisa isquierda => enciende la repisa izquierda
+  - apaga la repiza derecha => apaga la repisa derecha
+  - enciende la rrepisa derecha => enciende la repisa derecha
+  - apaga el foco del kuadro => apaga el foco del cuadro
+  - enciende la luz del pacillo => enciende la luz del pasillo
+  - apaga la lus del pasiyo => apaga la luz del pasillo
+  - enciende las estreyas => enciende estrellas
+  - apaga las estreiias => apaga estrellas
+  - apaga el fleso => apaga el flexo
+  - prende el flecso => prende el flexo
+  - enciende la girnalda => enciende la guirnalda
+  - prende los farores => prende los faroles
+  - apaga los feroles => apaga los faroles
+  - enciende el tuvo del garage => enciende el tubo del garaje
+  - apaga el espego => apaga el espejo
+  - prende la cafetela => prende la cafetera
+  - apaga la cafeteria => apaga la cafetera
+  - apaga el emchufe del escritorio => apaga el enchufe del escritorio
+  - prende la inpresora => prende la impresora
+  - apaga la impresola => apaga la impresora
+  - apaga la bonba de la picina => apaga la bomba de la piscina
+  - enciende el riego del yardin => enciende el riego del jardín
+  - apaga el humificador => apaga el humidificador
+  - enciende el umidificador => enciende el humidificador
+  - apaga la labadora => apaga la lavadora
+  - apaga el cargado del auto => apaga el cargador del auto
+  - enciende el bentilador => enciende el ventilador
+  - apaga el ventiladol => apaga el ventilador
+  - apaga el estractor => apaga el extractor
+  - enciende la calefasion => enciende la calefacción
+  - apaga la barra de sonidos => apaga la barra de sonido
+  - apaja la lámpara de pie => apaga la lámpara de pie
+  - prende el velador de letura => prende el velador de lectura
+  - apaga la luma => apaga luna
+  - prende la radio del vaño => prende la radio del baño
+  - insiende la cafetera => enciende la cafetera
+  spaces:
+  - apaga la cafe tera => apaga la cafetera
+  - a paga el velador => apaga el velador
+  - en ciende la impresora => enciende la impresora
+  - enciende la repisaizquierda => enciende la repisa izquierda
+  - prende el aireacondicionado => prende el aire acondicionado
+  - apaga el tele visor => apaga el televisor
+  - apaga el extrac tor => apaga el extractor
+  - enciendelas estrellas => enciende estrellas
+  - apagael ventilador => apaga el ventilador
+  - enciende el humidi ficador => enciende el humidificador
+  areas:
+  - apaga las luces de la cosina => apaga las luces de la cocina
+  - enciende las luses del comedor => enciende las luces del comedor
+  - prende las luces de la tarraza => prende las luces de la terraza
+  - enciende la lus de la cocina => enciende las luces de la cocina
+  - apaga las luces del livin => apaga las luces del living
+  - enciende las luces del dormitorio prinsipal => enciende las luces del dormitorio principal
+  - apaga las luces de la ofisina => apaga las luces de la oficina
+  - ensiende las luces del vaño de visitas => enciende las luces del baño de visitas
+  - apaga las lucez del pasillo => apaga las luces del pasillo
+  - apaga la lámpara de tcho del comedor => apaga la lámpara de techo del comedor
+  others:
+  - activa el modo cime => activa modo cine
+  - activa la escena cena romantika => activa la escena cena romántica
+  - aktiva noche de juegos => activa noche de juegos
+  - ejecuta rutina de limpiesa => ejecuta rutina de limpieza
+  - ejecuta la rutina de linpieza => ejecuta rutina de limpieza
+  - egecuta regar plantas => ejecuta regar plantas
+  - abre la persiana de la zala => abre la persiana de la sala
+  - sierra la persiana de la sala => cierra la persiana de la sala
+  - cierra la cortina del dormitodio => cierra la cortina del dormitorio
+  - abre el tordo => abre el toldo
+  - cierra el toldó de la terrasa => cierra el toldo de la terraza
+  - pon el brillo del belador al 40% => pon el brillo de velador al 40%
+  - baja el brillo de la lampara de piel al 20% => baja el brillo de la lámpara de pie al 20%
+  - pon el brillo del fleco al cincuenta por ciento => pon el brillo de flexo al 50%
+  - sube el brillo de la guirnarda al 80 => sube el brillo de la guirnalda al 80%
+  - cambia el color de la girnalda a azul => cambia el color de la guirnalda a azul
+  - pon las estreyas en rojo => pon estrellas en rojo
+  - cambia el color del belador a berde => cambia el color de velador a verde
+  - cambia el color de la luna a amariyo => cambia el color de luna a amarillo
+  - pon el volumen del televizor al 30% => pon el volumen de televisor al 30%
+  - baja el bolumen de la barra de sonido al 15% => baja el volumen de la barra de sonido al 15%
+  - pausa el telebisor => pausa el televisor
+  - devuelve la aspirradora a la base => devuelve la aspiradora a la base
+  extra:
+  - oye ensiende el velador => enciende el velador
+  - porfa apaga la cafetela => apaga la cafetera
+  - apaga la lampara colgante ya po => apaga la lámpara colgante
+  - puedes encender la guirnalda ahora mismo => enciende la guirnalda
+  - me podrías apagar el belador por favor => apaga el velador
+  - enciende por favor la lampara de pié => enciende la lámpara de pie
+  - necesito que apagues el estractor => apaga el extractor
+  - venga prende la cafetera => prende la cafetera
+  - apaga el ventilador rápido => apaga el ventilador
+  - enciende un poco la calefacsión => enciende la calefacción
+  - oye porfa apaga las luces de la cosina gracias => apaga las luces de la cocina
+  - amor apaga las luces del comedor => apaga las luces del comedor
+  - apaga las luces de la terraza cierto => apaga las luces de la terraza
+  - activa modo cine dale => activa modo cine
+  room:
+  - apaja la luz => apaga la luz
+  - ensiende la luz => enciende la luz
+  - enciende las luses => enciende las luces
+  - pon el briyo al 30% => pon el brillo al 30%
+  triggers:
+  - ora de dormir => hora de dormir
+  - buenas moches => buenas noches
+  - vuenas noches => buenas noches
+  - modo fista => modo fiesta
+  - activa el modo carete => activa el modo carrete
+  - me boy de la casa => me voy de la casa
+  - tengo mucho frió => tengo mucho frío
+  - ase calor => hace calor
+  - que ay para comer => qué hay para comer
+  - llego la bisita => llegó la visita
+  - apagatodo => apaga todo
+  wildcards:
+  - limpia la cosina => limpia la cocina
+  - linpia el comedor => limpia el comedor
+  - limpia la terrasa => limpia la terraza
+  - pon musica en la zala => pon música en la sala
+  - pon música en la cosina => pon música en la cocina
+  - alimemta al gato => alimenta al gato
+keep:
+  correct:
+  - apaga la lámpara de pie
+  - apaga la máquina de café
+  - enciende la repisa izquierda
+  - apaga el foco 1
+  - enciende el foco 2
+  - enciende las luces del living
+  - prende las luces de la oficina
+  - ejecuta rutina de limpieza
+  - abre el portón del garaje
+  - abre la puerta de entrada
+  - pon el velador al 40%
+  - pon el volumen de la barra de sonido al 30%
+  - pausa el televisor
+  - apaga la luz
+  - enciende la lámpara de techo del comedor
+  - por favor apaga el ventilador
+  - hora de dormir
+  - apaga todo
+  - tengo calor
+  - qué hora es
+  - pon un temporizador de diez minutos
+  - limpia la cocina
+  - no molestar
+  chat:
+  - gracias
+  - hola
+  - cómo estás
+  - está lloviendo
+  - estoy cocinando
+  - quién ganó el partido
+  - qué puedo cocinar con pollo
+  - llama a mi mamá
+  - dónde está mi teléfono
+  - recomiéndame una película
+  - qué significa resiliencia
+  - no importa
+  - cancela
+  - me duele la cabeza
+  - cuántos gramos tiene una taza
+  - hoy hay luna llena
+  - la cafetera está sucia
+  - mira las estrellas
+  - el espejo se rompió
+  - vamos al cine esta noche
+  - la cena estuvo rica
+  - paga la luz del mes
+  - hace tiempo que no llueve
+  - qué hay en la tele
+  - buenas películas de terror
+  - dame una receta de pan
+  - cuánto vale el dólar
+  - canta una canción
+  - la hora del té
+  - mañana es feriado
+  - estamos listos
+  other_devices:
+  - apaga la tetera
+  - enciende el horno
+  - apaga la tablet
+  - prende la chimenea
+  - enciende la consola
+  - prende el asador
+  - apaga la alarma
+  - enciende la repisa central
+  - activa modo avión
+  - abre la ventana
+  - pon el brillo del cuadro al
+  - cambia el color de la guirnalda
+  - pausa el lavavajillas
+  - enciende
+  - apaga
+  - apaga la lámpara
+  open_wildcards:
+  - agrega leche a la despensa
+  - agrega papel de aluminio a la despensa
+  - alimenta al loro
+  - agrega cafeterita a la despensa
+  - agrega belas a la despensa
+  - pon música en el auto
+  danger:
+  - no apagues el velador
+  - no enciendas la cafetera
+  - nunca apagues el humidificador
+  - ya apagué el velador
+  - ya encendí la cafetera
+  - apagué la lámpara de pie
+  - encendió la calefacción
+  - acabo de apagar el hervidor
+  - se apagó la guirnalda
+  - se apaga sola la lavadora
+  - recuérdame apagar la cafetera
+  - recuérdame encender el riego del jardín
+  - avísame cuando se apague la lavadora
+  - se me olvidó apagar la impresora
+  - dejé encendido el televisor
+  - está encendida la luz del pasillo
+  - quién encendió el televisor
+  - por qué se apagó la lavadora
+  - cuándo se encendió el riego del jardín
+  - cómo se enciende el humidificador
+  - cuánto gasta la cafetera
+  - apaga el velador en una hora
+  - apaga el velador cuando termine la película
+  - enciende la cafetera mañana
+  - enciende el riego del jardín si no llueve
+  - apaga el televisor en diez minutos
+  - evita apagar el humidificador
+  - deja de encender la impresora
+  - prohibido encender el calefactor
+  - no quiero que apagues el televisor
+  - jamás enciendas el calefactor
+  - el velador sigue apagado
+  - apaga la cocina y enciende el comedor
+  - enciende el velador y apaga la lavadora
+  - la guirnalda quedó encendida
+  - si apagas el velador me duermo
+  - alguien apagó el velador
+  - el gato apaga la lámpara de pie
+  danger_misheard:
+  - no apages el belador
+  - ya apage el velador
+  - ya ensendí la cafetela
+  - recuerdame apagar la cafetela
+  - apagé la lanpara de pie
+  - apaga el beladol cuando termine la película
+  - ensiende la cafetela a las siete
+  - esta ensendida la lus del pasiyo
+  - des activa el belador de letura
+  - ensiende o apaga el belador
+  - apagué la cafetela
+  sensitive:
+  - abre el porton del garage
+  - abre el portom del garaje
+  - abre la rreja
+  - abre la cerradura prinzipal por favor
+  - abre el porton gramde
+  - abre el garage

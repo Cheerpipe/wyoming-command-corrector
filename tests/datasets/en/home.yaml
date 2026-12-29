@@ -1,0 +1,92 @@
+# An invented home. Nothing here belongs to a real one.
+language: en
+floors:
+  - {id: ground, names: [Ground floor, downstairs]}
+  - {id: upper, names: [Upstairs, second floor]}
+areas:
+  - {id: kitchen, names: [Kitchen], floor: ground}
+  - {id: dining, names: [Dining room], floor: ground}
+  - {id: living, names: [Living room, lounge], floor: ground}
+  - {id: hallway, names: [Hallway], floor: upper}
+  - {id: guest_bath, names: [Guest bathroom], floor: ground}
+  - {id: master, names: [Master bedroom, main bedroom], floor: upper}
+  - {id: nursery, names: [Nursery], floor: upper}
+  - {id: study, names: [Study, office], floor: upper}
+  - {id: porch, names: [Porch], floor: ground}
+  - {id: garage, names: [Garage], floor: ground}
+  - {id: laundry, names: [Laundry room], floor: ground}
+  - {id: backyard, names: [Backyard], floor: ground}
+entities:
+  - {id: light.kitchen_ceiling, names: [Ceiling lamp], area: kitchen}
+  - {id: light.counter, names: [Counter lights], area: kitchen}
+  - {id: light.pendant, names: [Pendant light], area: dining}
+  - {id: light.floor_lamp, names: [Floor lamp], area: living}
+  - {id: light.left_shelf, names: [Left shelf], area: living}
+  - {id: light.right_shelf, names: [Right shelf], area: living}
+  - {id: light.picture, names: [Picture spotlight], area: living}
+  - {id: light.sconce, names: [Hall sconce], area: hallway}
+  - {id: light.spot_1, names: [Spot 1], area: hallway}
+  - {id: light.spot_2, names: [Spot 2], area: hallway}
+  - {id: light.bedside, names: [Bedside lamp], area: master}
+  - {id: light.bedroom_reading, names: [Reading light], area: master}
+  - {id: light.study_reading, names: [Reading light], area: study}
+  - {id: light.moon, names: [Moon lamp], area: nursery}
+  - {id: light.stars, names: [Star projector], area: nursery}
+  - {id: light.desk, names: [Desk lamp], area: study}
+  - {id: light.string, names: [String lights, fairy lights], area: porch}
+  - {id: light.lanterns, names: [Lanterns], area: backyard}
+  - {id: light.workbench, names: [Workbench light], area: garage}
+  - {id: light.mirror, names: [Mirror light], area: guest_bath}
+  - {id: switch.coffee, names: [Coffee maker, espresso machine], area: kitchen}
+  - {id: switch.kettle, names: [Kettle], area: kitchen}
+  - {id: switch.printer, names: [Printer], area: study}
+  - {id: switch.heater, names: [Space heater], area: guest_bath}
+  - {id: switch.pool_pump, names: [Pool pump], area: backyard}
+  - {id: switch.sprinklers, names: [Sprinklers], area: backyard}
+  - {id: switch.humidifier, names: [Humidifier], area: nursery}
+  - {id: switch.washer, names: [Washing machine], area: laundry}
+  - {id: switch.car_charger, names: [Car charger], area: garage}
+  - {id: switch.power_strip, names: [Power strip], area: study}
+  - {id: fan.ceiling, names: [Ceiling fan], area: master}
+  - {id: fan.exhaust, names: [Exhaust fan], area: kitchen}
+  - {id: climate.thermostat, names: [Thermostat], area: hallway}
+  - {id: climate.ac, names: [Air conditioner], area: living}
+  - {id: media_player.tv, names: [Television, tv], area: living, device_class: tv}
+  - {id: media_player.kitchen_speaker, names: [Kitchen speaker], area: kitchen, device_class: speaker}
+  - {id: media_player.soundbar, names: [Soundbar], area: living, device_class: speaker}
+  - {id: media_player.radio, names: [Bathroom radio], area: guest_bath, device_class: speaker}
+  - {id: cover.living_blinds, names: [Living room blinds], area: living, device_class: blind}
+  - {id: cover.bedroom_curtains, names: [Bedroom curtains], area: master, device_class: curtain}
+  - {id: cover.awning, names: [Awning], area: porch, device_class: awning}
+  - {id: cover.study_shade, names: [Study shade], area: study, device_class: shade}
+  - {id: cover.garage_door, names: [Garage door], area: garage, device_class: garage}
+  - {id: cover.side_gate, names: [Side gate], area: backyard, device_class: gate}
+  - {id: lock.front, names: [Front door], area: hallway}
+  - {id: lock.back, names: [Back door lock], area: kitchen}
+  - {id: scene.movie, names: [Movie night], area: living}
+  - {id: scene.dinner, names: [Romantic dinner], area: dining}
+  - {id: scene.game, names: [Game night], area: living}
+  - {id: scene.sunrise, names: [Sunrise], area: master}
+  - {id: script.cleaning, names: [Cleaning routine]}
+  - {id: script.water_plants, names: [Water the plants]}
+  - {id: script.dinner_bell, names: [Dinner bell]}
+  - {id: vacuum.robot, names: [Robot vacuum, Dusty], area: laundry}
+  - {id: sensor.outdoor, names: [Outdoor temperature], area: porch, device_class: temperature}
+  - {id: binary_sensor.bath_window, names: [Bathroom window], area: guest_bath, device_class: window}
+  - {id: switch.unnamed, names: [], area: garage}
+triggers:
+  - "good night"
+  - "time for bed"
+  - "(I'm|we're) leaving"
+  - "[start] party (mode|time)"
+  - "clean {area}"
+  - "add {product} to the pantry"
+  - "feed the {pet}"
+  - "it's [so] (cold|hot) in here"
+  - "what's for dinner"
+  - "open the big gate"
+  - "play music in {areas}"
+  - "guests are here"
+  - "do not disturb"
+  - "turn everything off"
+  - "I'm home"
