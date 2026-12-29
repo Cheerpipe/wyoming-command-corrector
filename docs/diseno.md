@@ -522,7 +522,7 @@ Dependabot propone las actualizaciones, y cada una debe pasar todas las pruebas.
 | Compatibilidad | Probado contra Home Assistant 2026.12.x real antes de cada versión |
 | Mantenimiento | Agregar un idioma no debería exigir cambios en el motor |
 
-**Sobre la demora.** La mayoría de las frases se resuelve sin consultar a nadie, en unos 9 ms. Una corrección hace una sola consulta. Medido contra una casa real, el total fue de 162 ms en la mitad de los casos, 266 ms en el 95 % y 374 ms en el peor. Con el límite de 300 ms propuesto al comienzo, algunas correcciones buenas se habrían perdido; por eso el valor inicial es 500 ms. Si se cumple el plazo, sale el texto original. La conexión con Home Assistant permanece abierta para no sumar tiempo en cada frase.
+**Sobre la demora.** La mayoría de las frases se resuelve sin consultar a nadie, en unos 9 ms. Una corrección hace una sola consulta. Medido contra una casa real, el total fue de 162 ms en la mitad de los casos, 266 ms en el 95 % y 374 ms en el peor. Una segunda medición, a través de una VPN, dio casi lo mismo, salvo una consulta que tardó 2,7 segundos; con el límite activo, esa frase habría salido sin corregir. Con el límite de 300 ms propuesto al comienzo, algunas correcciones buenas se habrían perdido; por eso el valor inicial es 500 ms. Si se cumple el plazo, sale el texto original. La conexión con Home Assistant permanece abierta para no sumar tiempo en cada frase.
 
 ## 13. Cómo sabremos que funciona
 
