@@ -127,6 +127,10 @@ async def test_check(world: World) -> None:
     assert await world.finish("check", "hass", "--language", STT_URI="") == (0, "es\n")
     assert (await world.finish("check", "stt", HASS_URI="", HASS_TOKEN_FILE=""))[0] == 0
 
+    # The address can be tried before having a token, and without a failed login.
+    assert (await world.finish("check", "address", STT_URI="", HASS_TOKEN_FILE=""))[0] == 0
+    assert world.hass.rejected == 0
+
     assert (await world.finish("check", STT_URI="127.0.0.1:9"))[0] == 20
     assert (await world.finish("check", HASS_URI="127.0.0.1:9"))[0] == 10
     code, output = await world.finish("check", HASS_TOKEN_FILE="", HASS_TOKEN="wrong-token")

@@ -8,7 +8,7 @@ import sys
 from collections import Counter
 from typing import Any
 
-from aiohttp import WSCloseCode, web
+from aiohttp import WSCloseCode, WSMsgType, web
 
 from command_corrector.catalog.models import Home
 from command_corrector.grammar import LocalGrammar
@@ -74,6 +74,7 @@ class FakeHass:
         self.version = "2026.12.4"
         self.commands: Counter[str] = Counter()
         self.connections = 0
+        self.rejected = 0
         self._sockets: set[web.WebSocketResponse] = set()
         self._subscriptions: list[tuple[web.WebSocketResponse, int, str]] = []
         self._runner: web.AppRunner | None = None
@@ -120,8 +121,11 @@ class FakeHass:
         await socket.prepare(request)
         self.connections += 1
         await socket.send_json({"type": "auth_required", "ha_version": self.version})
-        auth = await socket.receive_json()
-        if auth.get("access_token") != self.token:
+        message = await socket.receive()
+        if message.type is not WSMsgType.TEXT:
+            return socket  # it only wanted to know who answers here
+        if message.json().get("access_token") != self.token:
+            self.rejected += 1
             await socket.send_json({"type": "auth_invalid", "message": "Invalid access token"})
             await socket.close()
             return socket

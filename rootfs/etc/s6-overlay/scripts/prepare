@@ -1,4 +1,5 @@
 #!/command/with-contenv sh
+# shellcheck shell=sh
 # Runs once as root, before the corrector, and leaves everything ready for a user without
 # privileges: who it will be, its token and its data folder.
 set -eu

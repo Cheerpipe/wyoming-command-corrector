@@ -1,4 +1,5 @@
 #!/command/with-contenv sh
+# shellcheck shell=sh
 # Starts the corrector without privileges.
 state=/run/command-corrector
 if [ -f "$state/hass_token" ]; then

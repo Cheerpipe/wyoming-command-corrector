@@ -27,6 +27,8 @@ EXIT_STT = 20
 
 async def check(settings: Settings, what: str, *, only_language: bool = False) -> int:
     """Try each connection. Returns the code of the first thing that fails."""
+    if what == "address":
+        return await _check_address(settings.hass_uri)
     code = 0
     if what in {"all", "hass"}:
         code = await _check_hass(settings, only_language)
@@ -34,6 +36,16 @@ async def check(settings: Settings, what: str, *, only_language: bool = False) -
         stt = await _check_stt(settings)
         code = code or stt
     return code
+
+
+async def _check_address(address: str) -> int:
+    try:
+        version = await HassClient.find(address)
+    except HassError as error:
+        print(f"Home Assistant cannot be reached at {address}: {error}.")
+        return EXIT_HASS_ADDRESS
+    print(f"Home Assistant {version} answers.")
+    return 0
 
 
 async def _check_hass(settings: Settings, only_language: bool) -> int:
@@ -48,7 +60,7 @@ async def _check_hass(settings: Settings, only_language: bool) -> int:
         print("The token works, but its user is not an administrator.")
         return EXIT_HASS_PERMISSION
     except HassError as error:
-        print(f"Home Assistant cannot be reached at {address}: {error}")
+        print(f"Home Assistant cannot be reached at {address}: {error}.")
         return EXIT_HASS_ADDRESS
     if only_language:
         print(home.language.split("-")[0])
@@ -66,7 +78,7 @@ async def _check_stt(settings: Settings) -> int:
     try:
         info = await _describe(settings.stt_uri)
     except (OSError, TimeoutError, ProtocolError) as error:
-        print(f"The speech-to-text cannot be reached at {settings.stt_uri}: {in_words(error)}")
+        print(f"The speech-to-text cannot be reached at {settings.stt_uri}: {in_words(error)}.")
         return EXIT_STT
     programs = [p for p in info.get("asr") or [] if isinstance(p, dict) and p.get("installed")]
     if not programs:

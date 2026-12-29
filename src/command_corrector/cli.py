@@ -78,7 +78,9 @@ def main(arguments: Sequence[str] | None = None) -> int:
     commands.add_parser("run", help="start the proxy (this is what the container does)")
     commands.add_parser("health", help="tell whether the proxy answers")
     checking = commands.add_parser("check", help="try the connections and explain what fails")
-    checking.add_argument("what", nargs="?", choices=("all", "hass", "stt"), default="all")
+    checking.add_argument(
+        "what", nargs="?", choices=("all", "address", "hass", "stt"), default="all"
+    )
     checking.add_argument(
         "--language", action="store_true", help="only print the language of Home Assistant"
     )
@@ -90,11 +92,12 @@ def main(arguments: Sequence[str] | None = None) -> int:
     environment = dict(os.environ)
     if options.command == "check" and options.what != "all":
         # The other half may not have been answered yet: this is how `setup` goes step by step.
-        environment |= (
-            {"STT_URI": "tcp://not-used:1"}
-            if options.what == "hass"
-            else {"HASS_URI": "http://not-used:1", "HASS_TOKEN": "x", "HASS_TOKEN_FILE": ""}
-        )
+        if options.what != "stt":
+            environment["STT_URI"] = "tcp://not-used:1"
+        if options.what != "hass":
+            environment |= {"HASS_TOKEN": "x", "HASS_TOKEN_FILE": ""}
+        if options.what == "stt":
+            environment["HASS_URI"] = "http://not-used:1"
     try:
         settings = load_settings(environment)
     except SettingsError as error:

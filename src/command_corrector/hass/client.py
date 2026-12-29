@@ -85,7 +85,21 @@ class HassClient:
     ) -> None:
         await self.close()
 
-    async def _connect(self) -> None:
+    @classmethod
+    async def find(cls, uri: str) -> str:
+        """Tell the version of the Home Assistant at an address, without logging in.
+
+        Trying a made-up token would do too, but it would leave a warning in Home Assistant.
+        """
+        client = cls(uri, "")
+        try:
+            await client._open()
+        finally:
+            await client.close()
+        return client.version
+
+    async def _open(self) -> aiohttp.ClientWebSocketResponse:
+        """Connect up to the point where Home Assistant asks for a token."""
         self._session = aiohttp.ClientSession(
             timeout=aiohttp.ClientTimeout(total=None, connect=10, sock_connect=10)
         )
@@ -96,18 +110,27 @@ class HassClient:
                     self._uri, max_msg_size=0, heartbeat=30
                 )
                 hello = await self._socket.receive_json()
-                if hello.get("type") != "auth_required":
-                    raise UnreachableError("something answers there, but not Home Assistant")
-                await self._socket.send_json({"type": "auth", "access_token": self._token})
-                answer = await self._socket.receive_json()
-        except TimeoutError as error:
-            raise UnreachableError("it took too long to answer") from error
+        except aiohttp.WSServerHandshakeError as error:
+            raise UnreachableError("something answers there, but not Home Assistant") from error
+        except (aiohttp.ClientError, OSError, TypeError, ValueError) as error:
+            raise UnreachableError(in_words(error)) from error
+        if hello.get("type") != "auth_required":
+            raise UnreachableError("something answers there, but not Home Assistant")
+        self.version = str(hello.get("ha_version", ""))
+        return self._socket
+
+    async def _connect(self) -> None:
+        socket = await self._open()
+        try:
+            async with asyncio.timeout(15):
+                await socket.send_json({"type": "auth", "access_token": self._token})
+                answer = await socket.receive_json()
         except (aiohttp.ClientError, OSError, TypeError, ValueError) as error:
             raise UnreachableError(in_words(error)) from error
         if answer.get("type") != "auth_ok":
             raise TokenRejectedError("Home Assistant rejected the token")
         self.version = str(answer.get("ha_version", ""))
-        self._reader = asyncio.create_task(self._read(self._socket))
+        self._reader = asyncio.create_task(self._read(socket))
 
     async def close(self) -> None:
         if self._reader is not None:
