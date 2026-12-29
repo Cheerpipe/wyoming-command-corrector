@@ -219,6 +219,31 @@ get_mode() {
 	done
 	MODE=$answer
 }
+names_are_sent() { # true or false, whatever way .env says it
+	case $(env_get SEND_NAMES_TO_STT) in
+	[Tt][Rr][Uu][Ee] | [Yy][Ee][Ss] | [Oo][Nn] | 1) printf 'true\n' ;;
+	*) printf 'false\n' ;;
+	esac
+}
+get_names() {
+	local answer suggestion=no
+	((YES)) && return
+	[[ $SEND_NAMES == false ]] || suggestion=yes
+	say "The names of your devices and areas can be sent to your speech-to-text. Some, like Google's,"
+	say "recognize them better that way. If yours runs in the cloud, those names will leave your home."
+	while :; do
+		answer=$(ask "Send those names: yes or no" "$suggestion")
+		case $answer in
+		[Yy] | [Yy][Ee][Ss]) SEND_NAMES=true ;;
+		[Nn] | [Nn][Oo]) SEND_NAMES=false ;;
+		*)
+			warn "Type yes or no."
+			continue
+			;;
+		esac
+		return
+	done
+}
 get_sentences() {
 	local answer
 	((YES)) && return
@@ -270,6 +295,7 @@ save() { # writes the answers, keeping everything else that .env had
 	[[ $PORT == "$(env_get PORT)" || ($PORT == 10310 && -z $(env_get PORT)) ]] || env_set PORT "$PORT"
 	[[ $LANGUAGES == "$(env_get LANGUAGES)" ]] || env_set LANGUAGES "$LANGUAGES"
 	[[ $MODE == "$(env_get MODE)" || ($MODE == correct && -z $(env_get MODE)) ]] || env_set MODE "$MODE"
+	[[ $SEND_NAMES == "$(names_are_sent)" ]] || env_set SEND_NAMES_TO_STT "$SEND_NAMES"
 	[[ $CUSTOM_SENTENCES == "$(env_get CUSTOM_SENTENCES)" ]] || env_set CUSTOM_SENTENCES "$CUSTOM_SENTENCES"
 	if [[ -f .env.bak ]] && cmp -s .env .env.bak; then
 		rm -f .env.bak
@@ -322,6 +348,7 @@ load() { # reads what .env has
 	PORT=$(env_get PORT)
 	LANGUAGES=$(env_get LANGUAGES)
 	MODE=$(env_get MODE)
+	SEND_NAMES=$(names_are_sent)
 	CUSTOM_SENTENCES=$(env_get CUSTOM_SENTENCES)
 }
 
@@ -353,6 +380,7 @@ if ((!KEEP)); then
 	bold "Your preferences"
 	get_languages
 	get_mode
+	get_names
 	get_sentences
 	get_port
 	save

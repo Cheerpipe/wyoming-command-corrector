@@ -45,7 +45,11 @@ decides whether a misheard one may be fixed.
 
 **`SEND_NAMES_TO_STT`** helps some services to write your names well from the beginning, which is
 better than any correction. Many ignore the list. If yours runs in the cloud, the names of your
-devices and rooms will leave your home, so the decision is yours.
+devices and rooms will leave your home, so the decision is yours. `./setup` asks about it and suggests
+not to send them. If it is already installed, answer that you don't want to keep the settings.
+
+The list has the names and aliases of the entities exposed to Assist, and those of all your areas and
+floors. The entities you don't expose are never sent.
 
 **`LOG_LEVEL` and `LOG_FILE_LEVEL`** are explained [below](#the-log).
 

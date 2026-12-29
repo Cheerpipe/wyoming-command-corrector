@@ -45,7 +45,11 @@ decide si se puede arreglar una mal escuchada.
 
 **`SEND_NAMES_TO_STT`** ayuda a algunos servicios a escribir bien tus nombres desde el comienzo, y eso es
 mejor que cualquier corrección. Muchos ignoran la lista. Si el tuyo funciona en la nube, los nombres de
-tus dispositivos y habitaciones saldrán de tu casa, así que la decisión es tuya.
+tus dispositivos y habitaciones saldrán de tu casa, así que la decisión es tuya. `./setup` lo pregunta y
+sugiere no enviarlos. Si ya lo tienes instalado, responde que no quieres conservar la configuración.
+
+La lista lleva los nombres y alias de las entidades expuestas a Assist, y los de todas tus áreas y pisos.
+Las entidades que no expones nunca se envían.
 
 **`LOG_LEVEL` y `LOG_FILE_LEVEL`** se explican [más abajo](#el-registro).
 

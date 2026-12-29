@@ -164,6 +164,29 @@ def test_names_and_areas_follow_the_rules_of_home_assistant() -> None:
     assert home.triggers == ("a", "b")
 
 
+async def test_only_names_of_exposed_entities_go_to_the_speech_to_text(
+    hass: FakeHass, tmp_path: Path
+) -> None:
+    hidden = {"entity_id": "light.hidden", "aliases": [None, "Secret alias"], "area_id": None}
+    hass.answers["config/entity_registry/get_entries"]["light.hidden"] = hidden
+    hass.answers["get_states"].append(
+        {
+            "entity_id": "light.hidden",
+            "state": "off",
+            "attributes": {"friendly_name": "Secret name"},
+        }
+    )
+    subject = CorrectionService(settings_for(tmp_path))
+    async with HassClient(hass.uri, TOKEN) as client:
+        await subject.use(await read_home(client))
+    names = subject.names_for_stt(5000)
+    assert {"Cafetera", "máquina de café"} <= set(names), "the name and its aliases"
+    assert {"Sala", "living", "Primer piso", "planta baja"} <= set(names), "areas and floors too"
+    assert not {"Secret name", "Secret alias"} & set(names)
+    assert len(names) == len(set(names))
+    assert subject.names_for_stt(3) == names[:3]
+
+
 def test_the_cache_is_private(tmp_path: Path) -> None:
     cache = HomeCache(tmp_path)
     assert cache.load() is None

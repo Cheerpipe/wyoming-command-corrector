@@ -458,6 +458,7 @@ El script `setup` hace todo lo demás. Pregunta solo lo que no puede averiguar, 
 | Idiomas | Sugiere el que usa tu Home Assistant |
 | Puerto | Sugiere `10310`, u otro si está ocupado |
 | Corregir u observar | Sugiere corregir, y explica el modo `observe` |
+| Enviar los nombres al STT | Opcional. Sugiere que no, y avisa que salen de la casa si el STT está en la nube |
 | Carpeta `custom_sentences` | Opcional. Con Enter se omite |
 
 Al final muestra la dirección y el puerto que hay que ingresar en Home Assistant, y los pasos para elegirlo en el asistente de voz.

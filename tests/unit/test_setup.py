@@ -211,6 +211,7 @@ ENTER = ""
 PREFERENCES: Sequence[tuple[str, str]] = (
     ("Languages", ENTER),
     ("Mode", ENTER),
+    ("Send those names", ENTER),
     ("custom_sentences folder", ENTER),
     ("Port for the corrector", ENTER),
 )
@@ -221,7 +222,7 @@ def test_new_install(folder: Folder) -> None:
         ("Address of Home Assistant", "hass.example"),
         ("Paste the token", f"  Bearer {TOKEN} "),
         ("Address of your speech-to-text", "stt.example"),
-        *PREFERENCES[:3],
+        *PREFERENCES[:4],
         ("Port for the corrector", str(PORT)),
     )
     assert code == 0, output
@@ -250,6 +251,8 @@ def test_only_what_fails_is_asked_again(folder: Folder) -> None:
         ("Languages", "fr"),
         ("Languages", "es, en"),
         ("Mode", "observe"),
+        ("Send those names", "maybe"),
+        ("Send those names", "Yes"),
         ("custom_sentences folder, or none", "/does/not/exist"),
         ("custom_sentences folder, or none", str(sentences)),
         ("Port for the corrector", "99999"),
@@ -263,6 +266,7 @@ def test_only_what_fails_is_asked_again(folder: Folder) -> None:
         "not an administrator",
         "off.example:10300: connection refused",
         "Only es and en",
+        "Type yes or no",
         "There is no folder /does/not/exist",
         "from 1 to 65535",
     ):
@@ -271,6 +275,7 @@ def test_only_what_fails_is_asked_again(folder: Folder) -> None:
     lines = folder.env.splitlines()
     assert "LANGUAGES=es,en" in lines
     assert "MODE=observe" in lines
+    assert "SEND_NAMES_TO_STT=true" in lines
     assert "PORT=10444" in lines
     assert f"CUSTOM_SENTENCES={sentences}" in lines
 
@@ -291,6 +296,34 @@ def test_running_it_again_keeps_or_changes_the_settings(folder: Folder) -> None:
     assert code == 0, output
     assert folder.env == CONFIGURED.replace("LANGUAGES=es", "LANGUAGES=en")
     assert (folder.path / ".env.bak").read_text() == CONFIGURED
+
+
+@pytest.mark.parametrize(
+    ("before", "answer", "after"),
+    [
+        ("", ENTER, ""),
+        ("", "n", ""),
+        ("", "y", "SEND_NAMES_TO_STT=true\n"),
+        ("SEND_NAMES_TO_STT=On\n", ENTER, "SEND_NAMES_TO_STT=On\n"),
+        ("SEND_NAMES_TO_STT=true\n", "no", "SEND_NAMES_TO_STT=false\n"),
+    ],
+)
+def test_the_names_are_only_sent_if_the_user_wants(
+    folder: Folder, before: str, answer: str, after: str
+) -> None:
+    folder.configure()
+    (folder.path / ".env").write_text(CONFIGURED + before)
+    code, output = folder.talk(
+        ("Keep the settings", "n"),
+        ("Address of Home Assistant", ENTER),
+        ("Address of your speech-to-text", ENTER),
+        *PREFERENCES[:2],
+        ("Send those names", answer),
+        *PREFERENCES[3:],
+    )
+    assert code == 0, output
+    assert "those names will leave your home" in output
+    assert folder.env == CONFIGURED + after
 
 
 def test_update_without_questions(folder: Folder) -> None:
@@ -352,7 +385,7 @@ def test_a_busy_port(folder: Folder) -> None:
             ("Keep the settings", "n"),
             ("Address of Home Assistant", ENTER),
             ("Address of your speech-to-text", ENTER),
-            *PREFERENCES[:3],
+            *PREFERENCES[:4],
             (f"Port {port} is already in use", ENTER),
             ("Docker could not use port", ENTER),
         )
