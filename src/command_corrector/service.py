@@ -64,11 +64,15 @@ class CorrectionService:
     async def start(self) -> None:
         """Prepare what can be prepared without Home Assistant."""
         await asyncio.to_thread(self._files.create_missing)
-        await asyncio.to_thread(self._files.refresh)
+        await self.load_files()
         home = await asyncio.to_thread(self._cache.load)
         if home is not None:
             _LOGGER.info("Using the last known home until Home Assistant answers")
             await self.use(home)
+
+    async def load_files(self) -> None:
+        """Read the user's files, if there are any."""
+        await asyncio.to_thread(self._files.refresh)
 
     async def update_home(self, home: Home) -> None:
         """Use a new picture of the home. Until it is ready, the previous one stays in use."""
