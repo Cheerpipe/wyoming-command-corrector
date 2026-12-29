@@ -1,0 +1,9 @@
+#!/command/with-contenv sh
+# Starts the corrector without privileges.
+state=/run/command-corrector
+if [ -f "$state/hass_token" ]; then
+	export HASS_TOKEN_FILE="$state/hass_token"
+fi
+export HOME=/tmp
+exec 2>&1
+exec s6-applyuidgid -u "$(cat "$state/uid")" -g "$(cat "$state/gid")" -G "" command-corrector run

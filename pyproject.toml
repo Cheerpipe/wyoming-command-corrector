@@ -51,7 +51,7 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "src/command_corrector/checks.py" = ["T20"]
 "tests/**" = ["S101", "S103", "S104", "S105", "S106", "S108", "S603", "S607", "T20", "ASYNC"]
-"src/command_corrector/__main__.py" = ["T20"]
+"src/command_corrector/cli.py" = ["T20"]
 
 [tool.mypy]
 strict = true

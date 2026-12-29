@@ -13,6 +13,7 @@ from typing import Any, Self
 
 import aiohttp
 
+from ..problems import in_words
 from ..understanding import Source, Understanding
 
 READ_ONLY_COMMANDS = frozenset(
@@ -102,7 +103,7 @@ class HassClient:
         except TimeoutError as error:
             raise UnreachableError("it took too long to answer") from error
         except (aiohttp.ClientError, OSError, TypeError, ValueError) as error:
-            raise UnreachableError(_explain(error)) from error
+            raise UnreachableError(in_words(error)) from error
         if answer.get("type") != "auth_ok":
             raise TokenRejectedError("Home Assistant rejected the token")
         self.version = str(answer.get("ha_version", ""))
@@ -127,7 +128,7 @@ class HassClient:
                 for item in content if isinstance(content, list) else [content]:
                     self._dispatch(item)
         except (aiohttp.ClientError, OSError, ValueError) as error:
-            _LOGGER.debug("The connection with Home Assistant failed: %s", _explain(error))
+            _LOGGER.debug("The connection with Home Assistant failed: %s", in_words(error))
         finally:
             self._stop()
 
@@ -174,7 +175,7 @@ class HassClient:
             await self._socket.send_json({"id": number, "type": command, **data})
             return await future
         except (aiohttp.ClientError, OSError) as error:
-            raise UnreachableError(_explain(error)) from error
+            raise UnreachableError(in_words(error)) from error
         finally:
             self._waiting.pop(number, None)
 
@@ -217,7 +218,3 @@ def parse_understanding(result: Mapping[str, Any] | None) -> Understanding | Non
             if details.get("matched")
         ),
     )
-
-
-def _explain(error: BaseException) -> str:
-    return str(error) or type(error).__name__

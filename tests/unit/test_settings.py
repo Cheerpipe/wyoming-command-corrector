@@ -1,14 +1,16 @@
+import errno
+import socket
 from pathlib import Path
 
 import pytest
 
+from command_corrector.addresses import normalize_hass, normalize_wyoming
+from command_corrector.problems import in_words
 from command_corrector.settings import (
     Mode,
     Settings,
     SettingsError,
     load_settings,
-    normalize_hass,
-    normalize_wyoming,
 )
 
 MINIMUM = {
@@ -96,3 +98,10 @@ def test_wyoming_addresses() -> None:
     for wrong in ("stt", "http://stt:10300", "tcp://stt:x"):
         with pytest.raises(ValueError, match=r"port|look like"):
             normalize_wyoming(wrong)
+
+
+def test_network_errors_in_words() -> None:
+    assert in_words(OSError(errno.ECONNREFUSED, "Connect call failed")) == "connection refused"
+    assert "name" in in_words(socket.gaierror(8, "nodename nor servname provided"))
+    assert "too long" in in_words(TimeoutError())
+    assert in_words(ValueError()) == "no answer"

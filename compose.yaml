@@ -1,0 +1,26 @@
+services:
+  command-corrector:
+    build: .
+    image: wyoming-command-corrector:local
+    restart: unless-stopped
+    ports:
+      - "${PORT:-10310}:10310"
+    env_file: .env
+    environment:
+      # Inside the container these are always the same, whatever your .env says.
+      URI: tcp://0.0.0.0:10310
+      DATA_DIR: /data
+      HASS_TOKEN_FILE: /run/secrets/hass_token
+      HASS_SENTENCES_DIR: /custom_sentences
+    volumes:
+      - ./data:/data
+      # Without CUSTOM_SENTENCES in your .env, there is simply nothing here.
+      - ${CUSTOM_SENTENCES:-/dev/null}:/custom_sentences:ro
+    secrets:
+      - hass_token
+    security_opt:
+      - no-new-privileges:true
+
+secrets:
+  hass_token:
+    file: ./secrets/hass_token

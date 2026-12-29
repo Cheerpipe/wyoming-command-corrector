@@ -1,0 +1,32 @@
+#!/command/with-contenv sh
+# Runs once as root, before the corrector, and leaves everything ready for a user without
+# privileges: who it will be, its token and its data folder.
+set -eu
+
+state=/run/command-corrector
+data=${DATA_DIR:-/data}
+mkdir -p "$state" "$data" 2>/dev/null || true
+
+# The corrector works as the owner of the data folder, so the files it creates can be edited from
+# outside without sudo. If the owner is root, it uses the user of the image instead.
+uid=$(stat -c %u "$data" 2>/dev/null || echo 0)
+gid=$(stat -c %g "$data" 2>/dev/null || echo 0)
+if [ "$uid" = 0 ]; then
+	uid=$(id -u corrector)
+	gid=$(id -g corrector)
+	chown "$uid:$gid" "$data" 2>/dev/null ||
+		echo "The folder $data cannot be written. That is fine: your files are read all the same."
+fi
+echo "$uid" >"$state/uid"
+echo "$gid" >"$state/gid"
+
+# The file with the token usually can only be read by its owner. The corrector gets its own copy,
+# in memory, that nobody else can read.
+if [ -n "${HASS_TOKEN_FILE:-}" ]; then
+	rm -f "$state/hass_token"
+	if [ -r "$HASS_TOKEN_FILE" ] && [ -f "$HASS_TOKEN_FILE" ]; then
+		(umask 077 && cat "$HASS_TOKEN_FILE" >"$state/hass_token")
+		chown "$uid:$gid" "$state/hass_token"
+		chmod 0400 "$state/hass_token"
+	fi
+fi

@@ -6,6 +6,7 @@ import logging
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
+from ..problems import in_words
 from .framing import ProtocolError, RawEvent, connect, make_event, read_event, write_event
 
 CONNECT_SECONDS = 5
@@ -47,7 +48,7 @@ class Session:
                 async with asyncio.timeout(CONNECT_SECONDS):
                     stt_reader, stt_writer = await connect(self._stt_uri)
             except (OSError, TimeoutError) as error:
-                _LOGGER.warning("The speech-to-text cannot be reached: %s", error or "no answer")
+                _LOGGER.warning("The speech-to-text cannot be reached: %s", in_words(error))
                 await self._tell_error("the speech-to-text cannot be reached")
                 return
             await self._forward(stt_reader, stt_writer)
