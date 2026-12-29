@@ -29,14 +29,15 @@ WORKDIR /app
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_PROJECT_ENVIRONMENT=/opt/venv
 COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev --no-install-project --no-cache
-COPY README.md ./
+COPY README.md LICENSE ./
 COPY src src
 RUN uv sync --locked --no-dev --no-editable --no-cache
 
 FROM ${PYTHON_IMAGE}
 LABEL org.opencontainers.image.title="Wyoming Command Corrector" \
 	org.opencontainers.image.description="Fixes speech-to-text mistakes so Home Assistant understands your commands locally" \
-	org.opencontainers.image.source="https://github.com/Cheerpipe/wyoming-command-corrector"
+	org.opencontainers.image.source="https://github.com/Cheerpipe/wyoming-command-corrector" \
+	org.opencontainers.image.licenses="Apache-2.0"
 RUN useradd --uid 1000 --user-group --no-create-home --shell /usr/sbin/nologin corrector && mkdir /data
 COPY --from=build /s6 /
 COPY --from=build /opt/venv /opt/venv

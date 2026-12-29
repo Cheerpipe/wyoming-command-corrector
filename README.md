@@ -112,3 +112,7 @@ Some things it does not do:
 
 The project was written with a lot of help from artificial intelligence, and it is tested
 accordingly.
+
+## License
+
+[Apache 2.0](LICENSE), the same one Home Assistant uses.

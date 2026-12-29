@@ -112,3 +112,7 @@ Hay cosas que no hace:
 
 El [diseño](docs/diseno.md) y el [plan](docs/plan.md) explican las decisiones de fondo. El proyecto se
 escribió con mucha ayuda de inteligencia artificial, y se prueba en consecuencia.
+
+## Licencia
+
+[Apache 2.0](LICENSE), la misma que usa Home Assistant.

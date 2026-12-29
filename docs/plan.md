@@ -212,7 +212,7 @@ Estos puntos no detienen la implementación. Si falta algo, se deja preparado y 
 - **Token de Home Assistant.** Si existe `secrets/hass_token`, se puede usar para medir contra la casa real, siempre en modo lectura. Nunca se muestra ni se registra.
 - **Correo de los commits.** Antes del primero, conviene usar en este repositorio la dirección `noreply` de GitHub, para no publicar una personal.
 - **Prueba con voz real**, en modo `observe`.
-- **Licencia.** Está pendiente. No se agrega un archivo `LICENSE` hasta que se decida.
+- **Licencia.** Apache 2.0, la misma de Home Assistant. Se decidió el 29 de diciembre de 2026.
 - **Subir la rama, abrir un pull request, publicar imágenes o hacer público el repositorio.**
 
 ## 8. Terminado significa

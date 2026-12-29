@@ -655,9 +655,7 @@ Home Assistant 2026.12 ya incluye un mecanismo propio de aproximación, llamado 
 
 ## 19. Decisiones pendientes
 
-- **Licencia.** Se sugiere Apache 2.0, la misma de varias herramientas de voz de Home Assistant.
 - **App de Home Assistant.** El diseño parte por Docker y no impide empaquetarlo después como app. Falta decidir si entra en la versión 1.0.
-- **Visibilidad.** El repositorio es privado. Conviene revisar todo el historial antes de hacerlo público.
 
 ## 20. Qué cambió al construirlo
 
