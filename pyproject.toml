@@ -56,7 +56,7 @@ ignore = [
 strict = true
 python_version = "3.14"
 files = ["src", "tests"]
-mypy_path = "src"
+mypy_path = "src:tests"
 explicit_package_bases = true
 exclude = ["tests/private/"]
 
