@@ -174,7 +174,7 @@ class CommandReader:
                 found.types.append(kind)
             elif aspect := self._words.aspect_of(word):
                 found.aspects.add(aspect)
-            elif self._words.is_meaningful(word):
+            elif self._words.is_meaningful(word) or self._words.is_of_a_sentence(word):
                 return None
             else:
                 found.extra += 1
@@ -287,8 +287,10 @@ class CommandReader:
             template, intent = f"covers_{name}", INTENTS[name]
             word = self._pack.cover_plurals.get(next(iter(classes)) or "", outside.types[0][3])
         else:
-            if domains - {"light"} or (not domains and not self._pack.bare_area_is_lights):
+            if domains - {"light"}:
                 return
+            if not domains and (not self._pack.bare_area_is_lights or outside.extra):
+                return  # in "activa la entrada nintendo" they are not the lights of the entrance
             entities = [e for e in inside if e.domain == "light"]
             if name == "set":
                 chosen_template = _value_template(chosen[0].kind, entities, outside.aspects)

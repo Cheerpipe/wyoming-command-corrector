@@ -154,6 +154,36 @@ def test_sentences_of_automations_keep_their_meaning() -> None:
     assert not subject.correct("estoy leyendo").changed
 
 
+def test_words_of_an_automation_are_not_thrown_away() -> None:
+    """Half of a sentence that was badly heard must not become an order for something else."""
+    entrance = Area("entrance", ("Entrada",))
+    light = Entity("light.entrance", ("Techo",), "entrance")
+    triggers = ("activa [la] entrada (consola|[nintendo] switch)",)
+    home = Home("es", (light,), (entrance,), triggers=triggers)
+    subject = Engine(HomeIndex(home, load_pack("es")))
+    assert not subject.correct("activa la entrada nintendo suich").changed
+    assert not subject.correct("activa la entrada apel tibi").changed
+    assert not subject.correct("activa las luces de la entrada nintendo").changed
+    assert subject.correct("activa la entrada consolla").result == "activa entrada consola"
+    assert subject.correct("activa la enttrada").result == "enciende las luces de Entrada"
+
+
+def test_what_is_already_right_in_an_automation_is_not_touched() -> None:
+    kitchen = Area("kitchen", ("Cocina",))
+    template = "(limpia|limpiar|olimpia) {areas}"
+    home = Home("es", (), (kitchen,), triggers=(template,))
+    subject = Engine(HomeIndex(home, load_pack("es")))
+    assert not subject.correct_open_parts("limpia la cocina", template).changed
+    assert subject.correct_open_parts("limpia la cosina", template).result == "limpia la Cocina"
+
+
+def test_asking_for_an_automation_is_not_the_same_as_wishing_it() -> None:
+    subject = engine(triggers=("a dormir", "barre {lugar}"))
+    assert subject.correct("podrías barrer el patio").result == "barre el patio"
+    assert not subject.correct("quiero dormir").changed
+    assert not subject.correct("hay que barrer el patio").changed
+
+
 def test_open_part_with_a_known_name(es: Engine) -> None:
     subject = Engine(
         HomeIndex(

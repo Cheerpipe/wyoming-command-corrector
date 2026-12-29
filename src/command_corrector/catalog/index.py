@@ -119,6 +119,7 @@ class HomeIndex:
                 f"sentences: {repeated} can be deleted from your file, Home Assistant has them"
             )
         self.sentences = NameTable(sentences[:MAX_SENTENCES], pack)
+        self.sentence_sounds = self._sentence_sounds(sentences)
         self.lists = {
             name: NameTable((self._name("value", v, out) for v, out in values.items()), pack)
             for name, values in config.lists.items()
@@ -201,6 +202,16 @@ class HomeIndex:
             for token in self.pack.tokenize(text)
             if len(token.fold) >= 3 and token.fold not in self.pack.skip_words
         )
+
+    def _sentence_sounds(self, sentences: Iterable[Sentence]) -> frozenset[str]:
+        """Return the words of the automations, as they sound. The user's file repeats names."""
+        words = [word for s in sentences if s.kind != "user" for word in s.words]
+        for sentence in self.open_sentences:
+            if sentence.kind != "user":
+                words += [
+                    w for piece in sentence.pieces if not isinstance(piece, str) for w in piece
+                ]
+        return frozenset(w.sound for w in words if len(w.fold) >= 4)
 
     def _written_words(self) -> frozenset[str]:
         texts = [entry.output for entry in (*self.names.entries, *self.places.entries)]

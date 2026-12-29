@@ -110,8 +110,13 @@ request_prefixes: [puedes, podrías, podría, puede, podés, "me puedes", "me po
   "quisiera que", "me gustaría que", "te importaría",
   "te importa", "quiero", "quisiera", "necesito", que, "hay que", "serías capaz de",
   "(haz|hazme|haceme|hágame|hacedme|háganme|hacerme|haces|harías|haría|hace|hagas|haga) (el|un) favor [de|y]",
-  "te (pido|ruego)", "le pido", "ten la bondad de", "tenga la bondad de", "serías tan amable de",
+  "te (pido|ruego) [que]", "le pido [que]", "ten la bondad de", "tenga la bondad de", "serías tan amable de",
   "sería tan amable de", "sé tan amable de", "si eres tan amable de", "sería posible"]
+# These say what someone wants or what has to be done. They are enough to ask for something with a
+# verb such as "apagar", but "quiero dormir" does not ask for the automation "a dormir".
+wishes: [quiero, quisiera, necesito, que, "hay que"]
+# After a request, how the verb ends and how it ends in an order: "limpiar", "limpies" -> "limpia".
+request_endings: [[ar, a], [er, e], [ir, e], [es, a], [e, a], [poner, pon], [pongas, pon]]
 please: ["por favor", porfa, porfavor, porfis]
 courtesy: [oye, oiga, hey, eh, ehh, em, emm, mmm, bueno, ya, hola, gracias, "a ver", dale, venga,
   vamos, anda, amor, cariño, ahora, "ahora mismo", "de nuevo", "otra vez", rápido, "al tiro",

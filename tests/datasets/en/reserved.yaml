@@ -66,9 +66,12 @@ commands:
   - guest are here => guests are here
   - do not disturbed => do not disturb
   - I'm hone => I'm home
+  - can you start party time => start party time
   wildcards:
   - clean the dinning room => clean the dining room
   - play music in the kitchin => play music in the kitchen
+  - could you please clean the basement => clean the basement
+  - would you mind feeding the dog => feed the dog
 keep:
   correct:
   - turn the kettle off
@@ -124,6 +127,8 @@ keep:
   - my son turns off the bedside lamp
   - the cat turned on the floor lamp
   - my sister did me a favor and turned on the kitchen lights
+  - I'd like to feed the cat
+  - my dad will clean the garage
   danger_misheard:
   - is the hall scones on
   - already turned off the kettel

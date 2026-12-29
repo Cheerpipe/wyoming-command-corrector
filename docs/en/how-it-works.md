@@ -66,6 +66,10 @@ the corrector doesn't. It fixes the misspelled word and adds nothing.
 knows which products exist, so they aren't touched. If the part is called `{area}` or `{name}`, it does
 get corrected, with the names of your home. For others, you can write the values in `lists`.
 
+**"I want to go to bed" doesn't start your automation "go to bed".** Asking for it does work: out of
+"would you mind cleaning the kitchen?" comes "clean the kitchen". Telling a wish, or saying "we need to
+clean", is not asking for it.
+
 ## What it knows about your home
 
 The names, aliases, areas and floors of what you **expose to Assist**, and the sentences of your

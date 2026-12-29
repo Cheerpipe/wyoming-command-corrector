@@ -1,6 +1,6 @@
 """Complete sentences: the ones of automations, custom sentences and the user's file."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 
 from ..catalog.index import HomeIndex, Name, NameTable, OpenSentence, Sentence, is_sensitive_text
 from ..catalog.templates import SLOT
@@ -27,7 +27,7 @@ class SentenceReader:
     def complete(self, tokens: tuple[Token, ...]) -> Iterable[Candidate]:
         minimum = self._limits.sentence - MARGIN
         seen: set[str] = set()
-        for words in dict.fromkeys((tokens, self._trim(tokens))):
+        for words in dict.fromkeys((tokens, *(words for words, _ in self._readings(tokens)))):
             if not words:
                 continue
             key, full = self._index.keys(words)
@@ -54,14 +54,23 @@ class SentenceReader:
 
     def with_open_parts(self, tokens: tuple[Token, ...]) -> Iterable[Candidate]:
         if self._index.open_sentences:
-            words = self._trim(tokens)
-            for sentence in self._index.open_sentences:
-                yield from self.fit(sentence, words, None)
+            for words, asked in self._readings(tokens):
+                for sentence in self._index.open_sentences:
+                    yield from self.fit(sentence, words, None, asked=asked)
 
     def fit(
-        self, sentence: OpenSentence, tokens: tuple[Token, ...], original: str | None
+        self,
+        sentence: OpenSentence,
+        tokens: tuple[Token, ...],
+        original: str | None,
+        *,
+        asked: bool = False,
     ) -> Iterable[Candidate]:
-        """Fit the words to `literal {slot} literal`. With `original`, only slots may change."""
+        """Fit the words to `literal {slot} literal`. With `original`, only slots may change.
+
+        `asked` says that a request was removed, so there is something to correct even if these
+        words are perfect.
+        """
         pieces = sentence.pieces
         slots = [piece for piece in pieces if isinstance(piece, str)]
         if len(slots) != 1 or len(tokens) < len(pieces):
@@ -84,7 +93,7 @@ class SentenceReader:
             ]:
                 return
             likeness = self._literal(heard, wanted)
-            if likeness < self._limits.sentence:
+            if likeness < (self._limits.sentence if original is None else 0.99):
                 return
             score = min(score, likeness)
             said, written = (" ".join(w.text for w in words) for words in (heard, wanted))
@@ -92,7 +101,7 @@ class SentenceReader:
         middle = tokens[start:end]
         content, slot_score = self._slot(slots[0], middle)
         if content is None:
-            if original is not None or score == 1.0:
+            if original is not None or (score == 1.0 and not asked):
                 return
             if self._pack.slot_kinds.get(fold(slots[0])) or slots[0] in self._index.lists:
                 return  # it should be something known, and it is not
@@ -122,10 +131,36 @@ class SentenceReader:
         action = self._verbs.find(self._pack.tokenize(text))
         return not isinstance(action, Action) or not action.names <= {"close", "lock"}
 
-    def _trim(self, tokens: tuple[Token, ...]) -> tuple[Token, ...]:
-        """Remove courtesies from both ends."""
-        while tokens and (size := phrase_at(tokens, 0, self._pack.courtesy)):
-            tokens = tokens[size:]
+    def _readings(self, tokens: tuple[Token, ...]) -> Iterator[tuple[tuple[Token, ...], bool]]:
+        """Yield what is left without courtesies, and also without asking for it.
+
+        "Would you mind cleaning the kitchen" asks for "clean the kitchen". The second value
+        tells whether there was a request.
+        """
+        tokens = self._without_ending(tokens)
+        place = 0
+        while size := phrase_at(tokens, place, self._pack.courtesy):
+            place += size
+        yield tokens[place:], False
+
+        known = (self._pack.request_prefixes | self._pack.courtesy) - self._pack.wishes
+        place, asked = 0, False
+        while size := phrase_at(tokens, place, known):
+            words = tuple(token.fold for token in tokens[place : place + size])
+            asked = asked or words in self._pack.request_prefixes
+            place += size
+        order = tokens[place:]
+        if not asked or not order:
+            return
+        yield order, True
+        verb = order[0].text
+        for said, wanted in self._pack.request_endings:
+            if verb == said or (verb.endswith(said) and len(verb) - len(said) >= 3):
+                written = self._pack.tokenize(verb.removesuffix(said) + wanted)
+                yield (*written, *order[1:]), True
+
+    def _without_ending(self, tokens: tuple[Token, ...]) -> tuple[Token, ...]:
+        """Remove the courtesies of the end."""
         trimmed = True
         while tokens and trimmed:
             trimmed = False

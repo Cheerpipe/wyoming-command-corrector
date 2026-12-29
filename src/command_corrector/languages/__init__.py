@@ -58,6 +58,8 @@ class LanguagePack:
     final_vowel_matters: bool
     past_endings: tuple[str, ...]
     request_prefixes: frozenset[Phrase]
+    wishes: frozenset[Phrase]  # the requests that do not ask anyone
+    request_endings: tuple[tuple[str, str], ...]
     please: frozenset[Phrase]
     courtesy: frozenset[Phrase]
     subjects: frozenset[str]
@@ -197,6 +199,8 @@ def load_pack(code: str) -> LanguagePack:
         final_vowel_matters=raw["final_vowel_matters"],
         past_endings=tuple(raw["past_endings"]),
         request_prefixes=phrases(raw["request_prefixes"]),
+        wishes=phrases(raw["wishes"]),
+        request_endings=tuple((said, order) for said, order in raw["request_endings"]),
         please=phrases(raw["please"]),
         courtesy=phrases([*raw["courtesy"], *raw["please"], *data.get("skip_words", [])]),
         subjects=words(raw["subjects"]),

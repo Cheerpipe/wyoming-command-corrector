@@ -61,9 +61,12 @@ commands:
   - estoy yegando => estoy llegando
   - estamos llegamdo => estamos llegando
   - me voy de la caza => me voy de la casa
+  - podrías apagar todo porfa => apaga todo
   wildcards:
   - limpia el escritodio => limpia el escritorio
   - agrega arroz a la despenza => agrega arroz a la despensa
+  - te pido que limpies el comedor => limpia el comedor
+  - serías tan amable de alimentar al perro => alimenta al perro
 keep:
   correct:
   - enciende el velador
@@ -120,6 +123,8 @@ keep:
   - mi hijo apaga el velador
   - tienes que evitar encender la bomba de la piscina
   - mi hermana me hizo el favor de apagar las luces del comedor
+  - quiero limpiar la terraza
+  - mi papá me hace el favor de alimentar al gato
   danger_misheard:
   - no ensiendas la cafetela
   - apaga el belador en una ora

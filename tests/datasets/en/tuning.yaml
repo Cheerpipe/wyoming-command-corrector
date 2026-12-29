@@ -142,12 +142,18 @@ commands:
   - its hot in hear => it's hot in here
   - whats for diner => what's for dinner
   - turn everything of => turn everything off
+  - could you start party mode => start party mode
+  - please do me a favor and turn everything off => turn everything off
   wildcards:
   - clean the kitchin => clean the kitchen
   - cleen the garage => clean the garage
   - play musik in the garage => play music in the garage
   - add rice to the pantree => add rice to the pantry
   - feet the cat => feed the cat
+  - would you mind cleaning the kitchin => clean the kitchen
+  - can you please feed the cat => feed the cat
+  - can you add milk to the pantry => add milk to the pantry
+  - do me a favor and clean the garage => clean the garage
 keep:
   correct:
   - turn on the floor lamp
@@ -277,6 +283,10 @@ keep:
   - do me a favor and remind me to turn off the desk lamp
   - turn off all the lights in the kitchin except the counter
   - turn off everything in the kitchin
+  - I want to clean the kitchen
+  - we need to feed the cat
+  - my mom will do me a favor and clean the kitchen
+  - do me a favor and don't clean the kitchen
   danger_misheard:
   - don't turn off the beside lamb
   - dont turn on the coffee makers

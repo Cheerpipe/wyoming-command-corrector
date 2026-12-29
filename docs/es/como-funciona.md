@@ -64,6 +64,9 @@ Puedes [permitirlo](configuracion.md#cuándo-conviene-cambiarlas).
 nadie sabe qué productos existen, así que no se tocan. Si la parte se llama `{area}` o `{name}`, sí se
 corrige, con los nombres de tu casa. Para las demás, puedes escribir los valores en `lists`.
 
+**"Quiero dormir" no activa tu automatización "a dormir".** Pedirla sí funciona: de "¿me haces el favor de
+limpiar la cocina?" sale "limpia la cocina". Contar un deseo o decir "hay que limpiar" no es pedirlo.
+
 **En inglés, "turn of the lamp" no se corrige.** "Of" está tan cerca de "on" como de "off". Nadie puede
 saber cuál dijiste, así que no adivina.
 

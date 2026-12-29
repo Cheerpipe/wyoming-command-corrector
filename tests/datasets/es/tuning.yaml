@@ -132,6 +132,8 @@ commands:
   - que ay para comer => qué hay para comer
   - llego la bisita => llegó la visita
   - apagatodo => apaga todo
+  - haceme el favor de apagar todo => apaga todo
+  - podrías activar el modo fista => activa el modo fiesta
   wildcards:
   - limpia la cosina => limpia la cocina
   - linpia el comedor => limpia el comedor
@@ -139,6 +141,10 @@ commands:
   - pon musica en la zala => pon música en la sala
   - pon música en la cosina => pon música en la cocina
   - alimemta al gato => alimenta al gato
+  - hazme el favor de limpiar la cosina => limpia la cocina
+  - me gustaría que limpies la terrasa por favor => limpia la terraza
+  - podrías alimentar al gato => alimenta al gato
+  - por favor haceme el favor de poner música en la sala => pon música en la sala
 keep:
   correct:
   - apaga la lámpara de pie
@@ -268,6 +274,11 @@ keep:
   - hazme el favor de apagar todas las luces de la cosina menos el velador
   - apaga todo en la cosina
   - apaga todas las luces de la cosina y del comedor
+  - quiero dormir
+  - hay que alimentar al gato
+  - mi mamá me hace el favor de limpiar la cocina
+  - hazme el favor de no limpiar la cosina
+  - me hizo el favor de alimentar al gato
   danger_misheard:
   - no apages el belador
   - ya apage el velador

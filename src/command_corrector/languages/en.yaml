@@ -109,6 +109,11 @@ request_prefixes: [can you, could you, would you, will you, "can you please", "c
   "please", "try to", "be so kind to", "we need to",
   "(do|doing) me (a|the|this) (favor|favour) [and|of|to]", "be so kind as to", "be kind enough to",
   "would it be possible to", "would you be so kind as to", "would you be kind enough to"]
+# These say what someone wants or what has to be done. They are enough to ask for something with a
+# verb such as "turn off", but "I want to go to bed" does not ask for the automation "go to bed".
+wishes: ["I want to", "I'd like to", "we need to", "you can", "try to"]
+# After a request, how the verb ends and how it ends in an order: "cleaning" -> "clean".
+request_endings: [[ing, ""], [ing, e]]
 please: [please]
 courtesy: [hey, okay, ok, oh, um, uh, uhm, hmm, so, well, alright, "all right", thanks, "thank you",
   now, "right now", "right away", again, "for me", "for us", just, honey, dear, quickly, quick,
