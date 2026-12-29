@@ -15,9 +15,9 @@ class Thresholds:
 
 @dataclass(frozen=True, slots=True)
 class UserSentence:
-    """A complete sentence, and what to write when it is heard (itself, by default)."""
+    """A sentence without options left, and what to write when it is heard (itself by default)."""
 
-    template: str
+    text: str
     output: str | None = None
 
 
@@ -30,8 +30,7 @@ class UserConfig:
     actions: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     types: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
     sentences: tuple[UserSentence, ...] = ()
-    lists: Mapping[str, tuple[str, ...]] = field(default_factory=dict)
-    rules: Mapping[str, str] = field(default_factory=dict)
+    lists: Mapping[str, Mapping[str, str]] = field(default_factory=dict)  # heard -> written
     never_correct: tuple[str, ...] = ()
     never_patterns: tuple[str, ...] = ()
     thresholds: Thresholds = Thresholds()

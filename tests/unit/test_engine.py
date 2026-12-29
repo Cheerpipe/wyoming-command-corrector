@@ -170,7 +170,7 @@ def test_open_part_with_a_known_name(es: Engine) -> None:
 def test_open_part_with_a_list_of_the_user() -> None:
     subject = engine(
         triggers=("alimenta al {mascota}", "agrega {producto} a la lista"),
-        lists={"mascota": ("gato", "perro")},
+        lists={"mascota": {"gato": "gato", "perro": "perro"}},
     )
     assert (
         subject.correct_open_parts("alimenta al jato", "alimenta al {mascota}").result

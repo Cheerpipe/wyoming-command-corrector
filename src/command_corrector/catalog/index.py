@@ -113,9 +113,14 @@ class HomeIndex:
             self._add(sentences, kind, template, output, rules, lists)
         if len(sentences) > MAX_SENTENCES:
             self.warnings.append(f"only the first {MAX_SENTENCES} sentences are used")
+        known = {s.key.fold for s in sentences if s.kind != "user"}
+        if repeated := sum(s.kind == "user" and s.key.fold in known for s in sentences):
+            self.warnings.append(
+                f"sentences: {repeated} can be deleted from your file, Home Assistant has them"
+            )
         self.sentences = NameTable(sentences[:MAX_SENTENCES], pack)
         self.lists = {
-            name: NameTable((self._name("value", v) for v in values), pack)
+            name: NameTable((self._name("value", v, out) for v, out in values.items()), pack)
             for name, values in config.lists.items()
         }
 
@@ -208,7 +213,7 @@ class HomeIndex:
         for template in self.home.triggers:
             yield "trigger", template, None, {}, {}
         for sentence in config.sentences:
-            yield "user", sentence.template, sentence.output, config.rules, config.lists
+            yield "user", sentence.text, sentence.output, {}, {}
         for document in custom:
             rules = document.get("expansion_rules") or {}
             lists = {
