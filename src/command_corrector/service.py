@@ -186,7 +186,8 @@ class CorrectionService:
     ) -> str:
         """Return the final text. Whatever happens, it returns something and in time.
 
-        `stt_seconds` is what the speech-to-text took, only to write it down.
+        `stt_seconds` is what the speech-to-text took after the audio ended, or None if it answered
+        before that. It is only written down.
         """
         start = time.perf_counter()
         steps: list[_Step] = []
@@ -322,6 +323,7 @@ class CorrectionService:
                 "language": language,
                 "took_ms": round(took, 1),
                 "stt_ms": None if stt_seconds is None else round(stt_seconds * 1000),
+                "stt_early": stt_seconds is None,
             },
             {
                 "heard": heard,
@@ -332,6 +334,7 @@ class CorrectionService:
             },
             [
                 f"  in:  {heard!r} (language: {language or 'not given'})",
+                *(["  the speech-to-text answered before the audio ended"] * (stt_seconds is None)),
                 *(f"  {step.at:4.0f} ms  {step.what}" for step in steps),
                 f"  out: {final!r}" + (" (unchanged)" if final == heard else ""),
             ],

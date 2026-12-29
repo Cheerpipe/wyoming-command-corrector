@@ -116,7 +116,11 @@ async def test_an_answer_before_the_audio_ends() -> None:
             await write_event(writer, make_event("transcript", {"text": "ya"}))
         return True
 
-    async with proxy(FakeStt(script=early)) as (_, client):
+    async def correct(text: str, language: str | None, took: float | None) -> str:
+        assert took is None, "there is no time to measure"
+        return f"{text.upper()} [{language}]"
+
+    async with proxy(FakeStt(script=early), correct=correct) as (_, client):
         await client.write_event(Transcribe(language="es").event())
         await client.write_event(AudioChunk(16000, 2, 1, b"12").event())
         event = await answer(client)

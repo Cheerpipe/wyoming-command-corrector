@@ -100,8 +100,9 @@ LOG_FILE_LEVEL=verbose
 The file has one JSON object per line, easy to read for other programs. Besides the steps, each sentence
 has `outcome` and `reason` (what was decided and why), `understood_locally` (whether Home Assistant can
 handle the text that went out without a language model), `took_ms` (the time of the corrector) and `stt_ms`
-(the time of your speech-to-text since you stopped talking). When it reaches 5 MB it starts a new one and
-keeps the previous five, so it never takes more than 30 MB.
+(the time of your speech-to-text since the audio ended). If it answered before the audio ended, which is the
+fastest case, `stt_early` is `true` and `stt_ms` is `null`. When the file reaches 5 MB it starts a new one
+and keeps the previous five, so it never takes more than 30 MB.
 
 **Take care of that file.** With `verbose` or `debug` it has everything that was said to your assistant and
 the names of your home. It never includes your token, only its owner can read it and it doesn't leave your

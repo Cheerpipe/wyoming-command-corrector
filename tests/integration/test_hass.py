@@ -358,13 +358,15 @@ async def test_the_log_tells_what_came_in_each_step_and_what_went_out(
 ) -> None:
     caplog.set_level(VERBOSE)
 
-    async def told(text: str, **changes: object) -> tuple[str, dict[str, Any]]:
+    async def told(
+        text: str, stt_seconds: float | None = 0.25, **changes: object
+    ) -> tuple[str, dict[str, Any]]:
         subject = CorrectionService(settings_for(tmp_path, **changes))
         async with HassClient(hass.uri, TOKEN) as client:
             subject.interpreter = client
             await subject.use(hass.home)
             caplog.clear()
-            await subject.correct(text, "es", 0.25)
+            await subject.correct(text, "es", stt_seconds)
         assert len(caplog.records) == 1, "one message, so two sentences do not get mixed"
         details: Details = caplog.records[0].details  # type: ignore[attr-defined]
         assert not text or text not in repr(details.facts) + caplog.messages[0]
@@ -378,11 +380,14 @@ async def test_the_log_tells_what_came_in_each_step_and_what_went_out(
     assert text.endswith("out: 'enciende Velador'")
     assert (data["heard"], data["sent"]) == ("ensiende la lus del belador", "enciende Velador")
     assert data["understood_locally"] is data["changed"] is True
-    assert data["stt_ms"] == 250
+    assert (data["stt_ms"], data["stt_early"]) == (250, False)
+    assert "before the audio ended" not in text
     assert data["steps"][-1]["at_ms"] <= data["took_ms"]
     assert data["parts"][1]["matched"] == "Velador"
 
-    text, data = await told("enciende el velador")
+    text, data = await told("enciende el velador", None)
+    assert "the speech-to-text answered before the audio ended" in text
+    assert (data["stt_ms"], data["stt_early"]) == (None, True)
     assert "grammar: HassTurnOn, for light.velador" in text
     assert data["understood_locally"] is True
     assert data["changed"] is False
