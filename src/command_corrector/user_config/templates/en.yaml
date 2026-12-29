@@ -1,0 +1,110 @@
+## =====================================================================
+##  Wyoming Command Corrector: your own words and sentences in English
+## =====================================================================
+##
+##  This file is optional. You can leave it exactly as it is.
+##
+##  The corrector already gets your device names, their aliases, areas,
+##  floors and automation sentences from Home Assistant. It also knows
+##  the usual English commands. Use this file only for the things it
+##  can't find out by itself.
+##
+##  How to use it
+##    - Lines with ## are explanations. Leave them as they are.
+##    - Lines with a single # are examples. To turn one on, delete the #
+##      and the space after it, then replace the example with your own.
+##    - Turn on the section title too (for example "aliases:").
+##    - Keep the indentation, and use spaces instead of tabs.
+##    - Put quotes around the words "yes", "no", "on" and "off".
+##    - Changes are applied as soon as you save. If something is written
+##      incorrectly, that part is skipped and the log tells you the line.
+##
+##  Whatever you add here is combined with what is already included.
+
+
+## ---------------------------------------------------------------------
+##  replacements: mistakes your speech-to-text keeps making
+## ---------------------------------------------------------------------
+##  The wrong text goes on the left and the right one on the right.
+##  Only whole words are replaced, never part of a word.
+##  There is no need to list mistakes that happen once in a while.
+
+# replacements:
+#   "lamb": "lamp"
+#   "air condition her": "air conditioner"
+
+
+## ---------------------------------------------------------------------
+##  aliases: other names for your things
+## ---------------------------------------------------------------------
+##  If you can, add the alias in Home Assistant instead: it works for
+##  both and you won't have to maintain it here. The name goes on the
+##  left, as shown in Home Assistant, and the other names on the right.
+
+# aliases:
+#   "Coffee machine": ["espresso maker", "coffee pot"]
+
+
+## ---------------------------------------------------------------------
+##  synonyms: other ways to say an action or a type of device
+## ---------------------------------------------------------------------
+##  Common ones, such as "switch on" or "shut off", are already included.
+##  Actions: turn on, turn off, open, close, activate, run, pause.
+##  Types: light, blind, scene.
+##  The same word can't be used for two opposite actions. If that
+##  happens, it is ignored.
+
+# synonyms:
+#   turn off: ["kill", "cut"]
+#   light: ["lantern"]
+
+
+## ---------------------------------------------------------------------
+##  sentences: complete sentences
+## ---------------------------------------------------------------------
+##  Your automation sentences are found automatically, so don't repeat
+##  them. Home Assistant has to know what to do with any sentence you
+##  add. If it doesn't, use "in" for what you say and "out" for a command
+##  it does understand.
+##
+##    (a|b)   one of the options
+##    [a]     optional word
+
+# sentences:
+#   - "(reading|story) time"
+#   - in: "[start] film mode"
+#     out: "activate movie night"
+
+
+## ---------------------------------------------------------------------
+##  lists: values for the open parts of your automation sentences
+## ---------------------------------------------------------------------
+##  You only need this if an automation uses a sentence with braces, such
+##  as "feed the {pet}". Use the same name that appears in the braces.
+##  There is no need to list areas, floors or devices.
+
+# lists:
+#   pet: ["dog", "cat"]
+
+
+## ---------------------------------------------------------------------
+##  never_correct: words that leave the sentence untouched
+## ---------------------------------------------------------------------
+##  If any of these words appears, the text goes out as it came in. This
+##  is handy for things you'd rather have your assistant answer.
+##  Negations, questions and reminders are already respected.
+
+# never_correct: ["play", "ask"]
+
+
+## ---------------------------------------------------------------------
+##  thresholds: how similar something must be to be corrected
+## ---------------------------------------------------------------------
+##  They go from 0 to 1. A higher value corrects less often and makes
+##  fewer mistakes. These are the starting values. Change them a little
+##  at a time, and only if it corrects too much or too little.
+
+# thresholds:
+#   name: 0.80
+#   area: 0.80
+#   sentence: 0.85

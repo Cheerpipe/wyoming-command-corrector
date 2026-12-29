@@ -1,0 +1,110 @@
+## =====================================================================
+##  Wyoming Command Corrector: tus palabras y frases en español
+## =====================================================================
+##
+##  Este archivo es opcional. Puedes dejarlo tal como está.
+##
+##  El corrector ya obtiene de Home Assistant los nombres de tus
+##  dispositivos, sus alias, las áreas, los pisos y las frases de tus
+##  automatizaciones. También conoce las órdenes habituales en español.
+##  Usa este archivo solo para lo que no pueda averiguar por su cuenta.
+##
+##  Cómo se usa
+##    - Las líneas con ## son explicaciones. Déjalas así.
+##    - Las líneas con un solo # son ejemplos. Para activar uno, borra
+##      el # y el espacio que le sigue, y cambia el ejemplo por lo tuyo.
+##    - Activa también el título de la sección (por ejemplo "aliases:").
+##    - Conserva la sangría y usa espacios, no tabulaciones.
+##    - Escribe entre comillas las palabras "sí", "no", "on" y "off".
+##    - Al guardar, los cambios se aplican solos. Si algo está mal
+##      escrito, se omite esa parte y el registro indica la línea.
+##
+##  Lo que agregues aquí se suma a lo que ya viene incluido.
+
+
+## ---------------------------------------------------------------------
+##  replacements: errores que tu STT repite siempre
+## ---------------------------------------------------------------------
+##  A la izquierda va lo que escribe mal; a la derecha, lo correcto.
+##  Se reemplazan palabras completas, nunca trozos de una palabra.
+##  Los errores ocasionales no hace falta anotarlos.
+
+# replacements:
+#   "lus": "luz"
+#   "aire con dicionado": "aire acondicionado"
+
+
+## ---------------------------------------------------------------------
+##  aliases: otros nombres para tus cosas
+## ---------------------------------------------------------------------
+##  Si puedes, agrega el alias en Home Assistant: sirve para ambos y no
+##  tienes que mantenerlo aquí. A la izquierda va el nombre tal como
+##  aparece en Home Assistant; a la derecha, las otras formas de decirlo.
+
+# aliases:
+#   "Cafetera": ["máquina de café", "la del café"]
+
+
+## ---------------------------------------------------------------------
+##  synonyms: otras formas de decir una acción o un tipo de dispositivo
+## ---------------------------------------------------------------------
+##  Las formas comunes, como "prende" o "apágame", ya están incluidas.
+##  Acciones: encender, apagar, abrir, cerrar, activar, ejecutar, pausar.
+##  Tipos: luz, persiana, escena.
+##  Una misma palabra no puede servir para dos acciones opuestas. Si
+##  ocurre, se ignora.
+
+# synonyms:
+#   apagar: ["corta", "mata"]
+#   luz: ["lamparita"]
+
+
+## ---------------------------------------------------------------------
+##  sentences: frases completas
+## ---------------------------------------------------------------------
+##  Las frases de tus automatizaciones se obtienen solas, no las repitas.
+##  Home Assistant tiene que saber qué hacer con la frase que anotes. Si
+##  no la conoce, usa "in" para lo que dices y "out" para una orden que
+##  sí entienda.
+##
+##    (a|b)   una de las opciones
+##    [a]     palabra opcional
+
+# sentences:
+#   - "(hora|momento) de leer"
+#   - in: "[pon] modo película"
+#     out: "activa modo cine"
+
+
+## ---------------------------------------------------------------------
+##  lists: valores para las partes abiertas de tus automatizaciones
+## ---------------------------------------------------------------------
+##  Solo sirve si una automatización usa una frase con llaves, como
+##  "alimenta al {mascota}". Usa el mismo nombre que va entre llaves.
+##  Las áreas, los pisos y los dispositivos no hace falta anotarlos.
+
+# lists:
+#   mascota: ["perro", "gato"]
+
+
+## ---------------------------------------------------------------------
+##  never_correct: palabras que dejan la frase intacta
+## ---------------------------------------------------------------------
+##  Si aparece alguna de ellas, el texto sale como llegó. Es útil para lo
+##  que prefieres que responda tu asistente. Las negaciones, preguntas y
+##  recordatorios ya se respetan sin configurarlos.
+
+# never_correct: ["reproduce", "pregunta"]
+
+
+## ---------------------------------------------------------------------
+##  thresholds: qué tan parecido debe ser para corregir
+## ---------------------------------------------------------------------
+##  Van de 0 a 1. Un valor más alto corrige menos y se equivoca menos.
+##  Estos son los valores iniciales. Cámbialos de a poco, y solo si ves
+##  que corrige de más o de menos.
+
+# thresholds:
+#   name: 0.80
+#   area: 0.80
+#   sentence: 0.85

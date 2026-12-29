@@ -221,3 +221,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ------------------------------------------------------------------
+# Datos privados: nada de una casa real debe llegar al repositorio
+# ------------------------------------------------------------------
+.env.*
+!.env.example
+secrets/
+*.token
+/data/
+tests/private/
+docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yaml
+*.wav
+*.mp3
+*.flac
+*.db
+.DS_Store
