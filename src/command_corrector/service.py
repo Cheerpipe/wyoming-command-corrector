@@ -27,6 +27,7 @@ from .user_config.files import UserFiles
 
 OFFLINE_SCORE = 0.92  # without Home Assistant to confirm, only what is almost certain
 MAX_WORDS = 40  # nobody gives an order this long
+WARM_UP = "command corrector"  # it means nothing, so every sentence of the grammar is tried
 FILES_EVERY = 5.0  # seconds between looks at the user's files
 _LOGGER = logging.getLogger(__name__)
 
@@ -125,9 +126,12 @@ class CorrectionService:
                 + [name for area in home.areas for name in area.names]
                 + [name for floor in home.floors for name in floor.names]
             )
-            ready[language] = _Ready(
-                home, engine, LocalGrammar(language, home, custom), tuple(names)
-            )
+            grammar = LocalGrammar(language, home, custom)
+            # Both leave work for the first time they are used. Do it now, so nobody waits for it.
+            grammar.understand(WARM_UP)
+            grammar.understand(WARM_UP, in_a_room=True)
+            engine.correct(WARM_UP)
+            ready[language] = _Ready(home, engine, grammar, tuple(names))
         return ready
 
     def _custom_files(self, language: str) -> list[Path]:

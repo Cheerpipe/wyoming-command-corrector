@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from accuracy import load_home
+from command_corrector import grammar
 from command_corrector.catalog.models import Entity, Home
 from command_corrector.engine.decision import Outcome
 from command_corrector.hass.cache import HomeCache
@@ -413,6 +414,21 @@ async def test_an_internal_error_lets_the_original_through(
 
     monkeypatch.setattr("command_corrector.engine.core.Engine.correct", fail)
     assert await subject.correct("ensiende el belador", "es") == "ensiende el belador"
+
+
+async def test_the_first_sentence_finds_everything_prepared(
+    hass: FakeHass, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    grammar._official_intents.cache_clear()
+    subject = CorrectionService(settings_for(tmp_path))
+    await subject.use(hass.home)
+
+    def late(*_: object, **__: object) -> None:
+        raise AssertionError("the grammar was still being prepared")
+
+    monkeypatch.setattr("hassil.intents.parse_sentence", late)
+    for text, language in (("enciende el velador", "es"), ("turn on the lights", "en")):
+        assert (await subject.decide(text, language)).outcome is Outcome.UNDERSTOOD
 
 
 async def test_the_user_file_is_applied_when_it_is_saved(hass: FakeHass, tmp_path: Path) -> None:
