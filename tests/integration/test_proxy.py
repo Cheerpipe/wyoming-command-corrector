@@ -16,7 +16,7 @@ from wyoming.info import Describe, Info
 
 from command_corrector.wyoming.framing import RawEvent, make_event, read_event, write_event
 from command_corrector.wyoming.server import ProxyServer
-from command_corrector.wyoming.session import SUFFIX, Names
+from command_corrector.wyoming.session import SUFFIX, Vocabulary
 from fakes.stt import INFO, FakeStt
 
 
@@ -27,10 +27,10 @@ async def shout(text: str, language: str | None, _: float | None = None) -> str:
 
 @asynccontextmanager
 async def proxy(
-    stt: FakeStt, *, names: Names | None = None, correct: object = shout
+    stt: FakeStt, *, vocabulary: Vocabulary | None = None, correct: object = shout
 ) -> AsyncIterator[tuple[ProxyServer, AsyncTcpClient]]:
     await stt.start()
-    server = ProxyServer("tcp://127.0.0.1:0", stt.uri, correct, names)  # type: ignore[arg-type]
+    server = ProxyServer("tcp://127.0.0.1:0", stt.uri, correct, vocabulary)  # type: ignore[arg-type]
     async with server, AsyncTcpClient("127.0.0.1", server.port) as client:
         yield server, client
     await stt.stop()
@@ -248,19 +248,29 @@ async def test_several_sessions_do_not_mix() -> None:
         await asyncio.gather(*(one(number) for number in range(30)))
 
 
-async def test_names_are_sent_only_if_wanted() -> None:
+async def test_names_and_phrases_are_sent_only_if_there_are_any() -> None:
     stt = FakeStt("x")
-    async with proxy(stt, names=lambda: ["Velador", "Cocina"]) as (_, client):
+    words = (["Velador", "Cocina"], ["a dormir"])
+    async with proxy(stt, vocabulary=lambda: words) as (_, client):
         await speak(client, [])
         await answer(client)
         assert stt.received[0].data == {
             "language": "es",
             "transcript_names": ["Velador", "Cocina"],
+            "transcript_terms": ["a dormir"],
         }
         await client.write_event(Transcribe(transcript_names=["Mine"]).event())
         await client.write_event(AudioStop().event())
         await answer(client)
-        assert stt.received[-2].data == {"transcript_names": ["Mine"]}
+        assert stt.received[-2].data == {
+            "transcript_names": ["Mine"],
+            "transcript_terms": ["a dormir"],
+        }
+    stt = FakeStt("x")
+    async with proxy(stt, vocabulary=lambda: ([], [])) as (_, client):
+        await speak(client, [])
+        await answer(client)
+        assert stt.received[0].data == {"language": "es"}
 
 
 async def test_slow_audio_does_not_pile_up() -> None:

@@ -15,7 +15,7 @@ SUFFIX = "with Command Corrector"
 _LOGGER = logging.getLogger(__name__)
 
 type Correct = Callable[[str, str | None, float | None], Awaitable[str]]  # with what the STT took
-type Names = Callable[[], Sequence[str]]
+type Vocabulary = Callable[[], tuple[Sequence[str], Sequence[str]]]  # names and phrases
 
 
 class Session:
@@ -23,7 +23,7 @@ class Session:
 
     The speech-to-text may answer before the audio ends, so neither direction waits for the
     other. Only three events are ever touched: the final transcript, the information that is
-    shown in Home Assistant and, if the user wants it, the names sent with the request.
+    shown in Home Assistant and, if the user wants it, the names and phrases of the request.
     """
 
     def __init__(
@@ -32,13 +32,13 @@ class Session:
         writer: asyncio.StreamWriter,
         stt_uri: str,
         correct: Correct,
-        names: Names | None = None,
+        vocabulary: Vocabulary | None = None,
     ) -> None:
         self._client_reader = reader
         self._client_writer = writer
         self._stt_uri = stt_uri
         self._correct = correct
-        self._names = names
+        self._vocabulary = vocabulary
         self._language: str | None = None
         self._owed = False  # the client is waiting for a transcript
         self._audio_ended: float | None = None
@@ -103,9 +103,11 @@ class Session:
             data = event.data
             language = data.get("language")
             self._language = language if isinstance(language, str) else None
-            names = list(self._names()) if self._names is not None else []
-            if names and not data.get("transcript_names"):
-                return event.with_data({**data, "transcript_names": names})
+            names, phrases = self._vocabulary() if self._vocabulary is not None else ((), ())
+            hints = {"transcript_names": list(names), "transcript_terms": list(phrases)}
+            missing = {key: hint for key, hint in hints.items() if hint and not data.get(key)}
+            if missing:
+                return event.with_data({**data, **missing})
         elif event.type == "audio-start":
             self._owed, self._audio_ended = True, None
         elif event.type == "audio-stop":

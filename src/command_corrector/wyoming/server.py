@@ -5,19 +5,19 @@ import logging
 from typing import Self
 from urllib.parse import urlsplit
 
-from .session import Correct, Names, Session
+from .session import Correct, Session, Vocabulary
 
 _LOGGER = logging.getLogger(__name__)
 
 
 class ProxyServer:
     def __init__(
-        self, uri: str, stt_uri: str, correct: Correct, names: Names | None = None
+        self, uri: str, stt_uri: str, correct: Correct, vocabulary: Vocabulary | None = None
     ) -> None:
         self._uri = uri
         self._stt_uri = stt_uri
         self._correct = correct
-        self._names = names
+        self._vocabulary = vocabulary
         self._server: asyncio.Server | None = None
         self._sessions: set[asyncio.Task[None]] = set()
 
@@ -44,7 +44,7 @@ class ProxyServer:
         assert task is not None  # noqa: S101 - asyncio runs this function in a task
         self._sessions.add(task)
         try:
-            await Session(reader, writer, self._stt_uri, self._correct, self._names).run()
+            await Session(reader, writer, self._stt_uri, self._correct, self._vocabulary).run()
         except Exception:  # one session must never bring down the others
             _LOGGER.exception("A session ended with an error")
         finally:

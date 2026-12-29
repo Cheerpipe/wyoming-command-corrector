@@ -24,8 +24,9 @@ docker compose up -d
 | `MODE` | `correct` | `correct`, `observe` or `off` |
 | `MAX_DELAY_MS` | `500` | The longest a correction may take, in milliseconds |
 | `ALLOW_SENSITIVE_ACTIONS` | `false` | Allow correcting commands that open or unlock |
-| `SEND_NAMES_TO_STT` | `false` | Send the names of your home to the speech-to-text |
+| `SEND_NAMES_TO_STT` | `false` | Send the names and phrases of your home to the speech-to-text |
 | `MAX_STT_NAMES` | `200` | How many names to send at most |
+| `PHRASES` | | More phrases your speech-to-text should expect, separated by commas |
 | `LOG_LEVEL` | `info` | Level of what `docker compose logs` shows |
 | `LOG_FILE_LEVEL` | `off` | Level of what is saved in `data/logs` |
 | `CUSTOM_SENTENCES` | | Your `custom_sentences` folder of Home Assistant |
@@ -44,12 +45,22 @@ unlocks it. If your speech-to-text writes the command well, it works as always. 
 decides whether a misheard one may be fixed.
 
 **`SEND_NAMES_TO_STT`** helps some services to write your names well from the beginning, which is
-better than any correction. Many ignore the list. If yours runs in the cloud, the names of your
-devices and rooms will leave your home, so the decision is yours. `./setup` asks about it and suggests
-not to send them. If it is already installed, answer that you don't want to keep the settings.
+better than any correction. Many ignore the list. If yours runs in the cloud, this will leave your home, so
+the decision is yours:
 
-The list has the names and aliases of the entities exposed to Assist, and those of all your areas and
-floors. The entities you don't expose are never sent.
+- The names and aliases of the entities exposed to Assist. The ones you don't expose are never sent.
+- The names and aliases of all your areas and floors.
+- Some phrases of your automations, chosen so that among all of them they have each of their words. The open
+  parts, such as `{movie}`, are not sent.
+
+Everything is updated by itself when you change something in Home Assistant.
+
+**`PHRASES`** is for what is still written wrong, such as a nickname that is not in Home Assistant:
+`feed Pickles,patio lights`. Write the phrase as you would say it, and only add the ones that are understood
+wrong, because with too many your speech-to-text may hear them where nobody said them. They are sent even if
+`SEND_NAMES_TO_STT` is off.
+
+`./setup` asks about both. If it is already installed, answer that you don't want to keep the settings.
 
 **`LOG_LEVEL` and `LOG_FILE_LEVEL`** are explained [below](#the-log).
 

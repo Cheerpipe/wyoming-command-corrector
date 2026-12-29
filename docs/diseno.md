@@ -260,7 +260,9 @@ En la versión 2026.12, la integración Wyoming de Home Assistant envía el audi
 
 Wyoming permite adjuntar una lista de nombres para que el STT los reconozca mejor (`transcript_names`, desde la versión 1.10). Home Assistant todavía no la envía, así que el corrector puede hacerlo. Es la mejora más natural de todas: el error que no se produce no hay que corregirlo.
 
-Está **desactivado por omisión**, porque si tu STT funciona en la nube, los nombres de tus cosas saldrían de tu casa. La documentación lo explica para que cada persona decida. También hay un máximo de nombres, ya que algunos modelos empeoran con listas largas.
+Lo mismo pasa con las frases, que van en `transcript_terms`. El corrector elige unas pocas de cada automatización, las justas para que aparezcan todas sus palabras, y les suma las que cada persona escriba en `PHRASES`. Así, todo lo que se sabe de la casa está en un solo lugar y el STT solo se ocupa del audio.
+
+Está **desactivado por omisión**, porque si tu STT funciona en la nube, los nombres de tus cosas saldrían de tu casa. `PHRASES` es la excepción: quien la escribe ya decidió enviarla. La documentación lo explica para que cada persona decida. También hay un máximo de nombres, ya que algunos modelos empeoran con listas largas.
 
 ## 7. Lo que se obtiene de Home Assistant
 
@@ -365,8 +367,9 @@ Hay dos lugares, cada uno con su propósito. Las **variables de entorno** dicen 
 | `LANGUAGES` | No | `es,en` | Idiomas que se cargan |
 | `MODE` | No | `correct` | `correct`, `observe` u `off` |
 | `MAX_DELAY_MS` | No | `500` | Demora máxima que puede agregar una corrección |
-| `SEND_NAMES_TO_STT` | No | `false` | Envía los nombres de la casa al STT |
+| `SEND_NAMES_TO_STT` | No | `false` | Envía al STT los nombres de la casa y las frases de las automatizaciones |
 | `MAX_STT_NAMES` | No | `200` | Máximo de nombres enviados |
+| `PHRASES` | No | | Más frases para el STT, separadas por comas |
 | `ALLOW_SENSITIVE_ACTIONS` | No | `false` | Permite corregir órdenes que abren o desbloquean |
 | `HASS_SENTENCES_DIR` | No | | Ruta donde montaste, en solo lectura, la carpeta `custom_sentences` de Home Assistant |
 | `DATA_DIR` | No | `/data` | Carpeta de tus archivos |

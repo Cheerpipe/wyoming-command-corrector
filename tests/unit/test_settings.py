@@ -44,6 +44,11 @@ def test_every_problem_is_told_at_once() -> None:
         assert name in text
 
 
+def test_phrases() -> None:
+    settings = load_settings(MINIMUM | {"PHRASES": " feed Pickles, ,modo cine,feed Pickles"})
+    assert settings.phrases == ("feed Pickles", "modo cine")
+
+
 def test_token_file(tmp_path: Path) -> None:
     file = tmp_path / "token"
     file.write_text("  from-file\n")

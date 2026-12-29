@@ -176,15 +176,25 @@ async def test_only_names_of_exposed_entities_go_to_the_speech_to_text(
             "attributes": {"friendly_name": "Secret name"},
         }
     )
-    subject = CorrectionService(settings_for(tmp_path))
     async with HassClient(hass.uri, TOKEN) as client:
-        await subject.use(await read_home(client))
-    names = subject.names_for_stt(5000)
+        home = await read_home(client)
+
+    async def vocabulary(**changes: object) -> tuple[list[str], list[str]]:
+        subject = CorrectionService(settings_for(tmp_path, **changes))
+        await subject.use(home)
+        return subject.vocabulary_for_stt()
+
+    names, phrases = await vocabulary(send_names_to_stt=True, phrases=("Buenas Noches", "mine"))
     assert {"Cafetera", "máquina de café"} <= set(names), "the name and its aliases"
     assert {"Sala", "living", "Primer piso", "planta baja"} <= set(names), "areas and floors too"
     assert not {"Secret name", "Secret alias"} & set(names)
     assert len(names) == len(set(names))
-    assert subject.names_for_stt(3) == names[:3]
+    assert phrases[:2] == ["Buenas Noches", "mine"], "the ones of the user go first"
+    assert "buenas noches" not in phrases, "and are not repeated"
+    assert {"apaga todo", "limpia", "a la despensa"} <= set(phrases)
+    assert (await vocabulary(send_names_to_stt=True, max_stt_names=3))[0] == names[:3]
+    assert await vocabulary() == ([], []), "nothing leaves the home by default"
+    assert await vocabulary(phrases=("mine",)) == ([], ["mine"])
 
 
 def test_the_cache_is_private(tmp_path: Path) -> None:

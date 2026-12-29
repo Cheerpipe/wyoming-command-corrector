@@ -39,6 +39,7 @@ class Settings:
     max_delay_ms: int = 500
     send_names_to_stt: bool = False
     max_stt_names: int = 200
+    phrases: tuple[str, ...] = ()
     allow_sensitive_actions: bool = False
     hass_sentences_dir: Path | None = None
     data_dir: Path = Path("/data")
@@ -117,6 +118,9 @@ def load_settings(environment: Mapping[str, str]) -> Settings:
         max_delay_ms=number("MAX_DELAY_MS", 500, 10, 5000),
         send_names_to_stt=flag("SEND_NAMES_TO_STT"),
         max_stt_names=number("MAX_STT_NAMES", 200, 1, 5000),
+        phrases=tuple(
+            dict.fromkeys(p.strip() for p in values.get("PHRASES", "").split(",") if p.strip())
+        ),
         allow_sensitive_actions=flag("ALLOW_SENSITIVE_ACTIONS"),
         hass_sentences_dir=Path(sentences_dir) if sentences_dir else None,
         data_dir=Path(values.get("DATA_DIR", "/data")),

@@ -24,8 +24,9 @@ docker compose up -d
 | `MODE` | `correct` | `correct`, `observe` u `off` |
 | `MAX_DELAY_MS` | `500` | Lo máximo que puede tomar una corrección, en milisegundos |
 | `ALLOW_SENSITIVE_ACTIONS` | `false` | Permite corregir órdenes que abren o desbloquean |
-| `SEND_NAMES_TO_STT` | `false` | Envía los nombres de tu casa al STT |
+| `SEND_NAMES_TO_STT` | `false` | Envía los nombres y las frases de tu casa al STT |
 | `MAX_STT_NAMES` | `200` | Cuántos nombres enviar como máximo |
+| `PHRASES` | | Más frases que tu STT debería esperar, separadas por comas |
 | `LOG_LEVEL` | `info` | Nivel de lo que muestra `docker compose logs` |
 | `LOG_FILE_LEVEL` | `off` | Nivel de lo que se guarda en `data/logs` |
 | `CUSTOM_SENTENCES` | | Tu carpeta `custom_sentences` de Home Assistant |
@@ -44,12 +45,22 @@ una cerradura la desbloquea. Si tu STT escribe bien la orden, funciona como siem
 decide si se puede arreglar una mal escuchada.
 
 **`SEND_NAMES_TO_STT`** ayuda a algunos servicios a escribir bien tus nombres desde el comienzo, y eso es
-mejor que cualquier corrección. Muchos ignoran la lista. Si el tuyo funciona en la nube, los nombres de
-tus dispositivos y habitaciones saldrán de tu casa, así que la decisión es tuya. `./setup` lo pregunta y
-sugiere no enviarlos. Si ya lo tienes instalado, responde que no quieres conservar la configuración.
+mejor que cualquier corrección. Muchos ignoran la lista. Si el tuyo funciona en la nube, esto saldrá de tu
+casa, así que la decisión es tuya:
 
-La lista lleva los nombres y alias de las entidades expuestas a Assist, y los de todas tus áreas y pisos.
-Las entidades que no expones nunca se envían.
+- Los nombres y alias de las entidades expuestas a Assist. Las que no expones nunca se envían.
+- Los nombres y alias de todas tus áreas y pisos.
+- Algunas frases de tus automatizaciones, elegidas para que entre todas tengan cada una de sus palabras. Las
+  partes libres, como `{película}`, no se envían.
+
+Todo se actualiza solo cuando cambias algo en Home Assistant.
+
+**`PHRASES`** es para lo que siga saliendo mal, como un apodo que no está en Home Assistant:
+`dale comida a Firulais,luz del quincho`. Escribe la frase como la dirías, y agrega solo las que se entienden
+mal, porque con demasiadas tu STT puede oírlas donde nadie las dijo. Se envían aunque `SEND_NAMES_TO_STT`
+esté desactivada.
+
+`./setup` pregunta por las dos. Si ya lo tienes instalado, responde que no quieres conservar la configuración.
 
 **`LOG_LEVEL` y `LOG_FILE_LEVEL`** se explican [más abajo](#el-registro).
 

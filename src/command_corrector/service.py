@@ -13,6 +13,7 @@ import yaml
 
 from .catalog.index import HomeIndex
 from .catalog.models import Home
+from .catalog.phrases import phrases_of
 from .engine.core import Engine
 from .engine.decision import CheckKind, Decision, Outcome, unchanged
 from .grammar import LocalGrammar
@@ -28,6 +29,7 @@ from .user_config.files import UserFiles
 OFFLINE_SCORE = 0.92  # without Home Assistant to confirm, only what is almost certain
 MAX_WORDS = 40  # nobody gives an order this long
 WARM_UP = "command corrector"  # it means nothing, so every sentence of the grammar is tried
+MAX_AUTOMATION_PHRASES = 200
 FILES_EVERY = 5.0  # seconds between looks at the user's files
 _LOGGER = logging.getLogger(__name__)
 
@@ -48,6 +50,7 @@ class _Ready:
     engine: Engine
     grammar: LocalGrammar
     names: tuple[str, ...]
+    phrases: tuple[str, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -113,6 +116,7 @@ class CorrectionService:
     def _build(self, home: Home) -> dict[str, _Ready]:
         self._custom_seen = self._custom_signature()
         ready = {}
+        phrases = tuple(phrases_of(home.triggers))
         for language in self._settings.languages:
             config = self._files.configs[language]
             pack = load_pack(language).with_synonyms(config.actions, config.types)
@@ -131,7 +135,7 @@ class CorrectionService:
             grammar.understand(WARM_UP)
             grammar.understand(WARM_UP, in_a_room=True)
             engine.correct(WARM_UP)
-            ready[language] = _Ready(home, engine, grammar, tuple(names))
+            ready[language] = _Ready(home, engine, grammar, tuple(names), phrases)
         return ready
 
     def _custom_files(self, language: str) -> list[Path]:
@@ -176,10 +180,21 @@ class CorrectionService:
             return self._home.language
         return None
 
-    def names_for_stt(self, limit: int) -> list[str]:
-        """Return the names of the home, for a speech-to-text that accepts them."""
+    def vocabulary_for_stt(self) -> tuple[list[str], list[str]]:
+        """Return the names and the phrases that a speech-to-text should expect.
+
+        The phrases the user wrote always go. What was read from the home, only if it is wanted.
+        """
+        names: list[str] = []
+        phrases = list(self._settings.phrases)
         ready = next(iter(self._ready.values()), None)
-        return list(ready.names[:limit]) if ready else []
+        if ready is not None and self._settings.send_names_to_stt:
+            names += ready.names[: self._settings.max_stt_names]
+            phrases += ready.phrases[:MAX_AUTOMATION_PHRASES]
+        unique: dict[str, str] = {}
+        for phrase in phrases:
+            unique.setdefault(phrase.casefold(), phrase)
+        return names, list(unique.values())
 
     async def correct(
         self, text: str, language: str | None, stt_seconds: float | None = None

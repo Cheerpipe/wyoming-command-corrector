@@ -33,16 +33,12 @@ async def run(settings: Settings) -> None:
         lambda: HassClient(settings.hass_uri, settings.hass_token), service.update_home
     )
     service.interpreter = monitor
-    names = None
     if settings.send_names_to_stt:
         _LOGGER.warning(
-            "SEND_NAMES_TO_STT is on: the names of your devices and areas are sent to your "
-            "speech-to-text. If it runs in the cloud, they leave your home"
+            "SEND_NAMES_TO_STT is on: the names of your devices and areas, and the sentences of "
+            "your automations, are sent to your speech-to-text. If it runs in the cloud, they "
+            "leave your home"
         )
-
-        def names() -> list[str]:
-            return service.names_for_stt(settings.max_stt_names)
-
     where = {"LOG_LEVEL": settings.log_level, "LOG_FILE_LEVEL": settings.log_file_level}
     for option, level in where.items():
         if LEVELS.get(level, logging.INFO) <= VERBOSE:
@@ -50,7 +46,9 @@ async def run(settings: Settings) -> None:
     if settings.mode is not Mode.CORRECT:
         _LOGGER.warning("MODE is %s: the text always goes out as it came", settings.mode)
 
-    async with ProxyServer(settings.uri, settings.stt_uri, service.correct, names):
+    async with ProxyServer(
+        settings.uri, settings.stt_uri, service.correct, service.vocabulary_for_stt
+    ):
         background: list[asyncio.Task[None]] = []
         if settings.mode is not Mode.OFF:
             await service.start()

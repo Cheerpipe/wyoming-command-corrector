@@ -212,6 +212,7 @@ PREFERENCES: Sequence[tuple[str, str]] = (
     ("Languages", ENTER),
     ("Mode", ENTER),
     ("Send those names", ENTER),
+    ("Phrases separated by commas", ENTER),
     ("custom_sentences folder", ENTER),
     ("Port for the corrector", ENTER),
 )
@@ -222,7 +223,7 @@ def test_new_install(folder: Folder) -> None:
         ("Address of Home Assistant", "hass.example"),
         ("Paste the token", f"  Bearer {TOKEN} "),
         ("Address of your speech-to-text", "stt.example"),
-        *PREFERENCES[:4],
+        *PREFERENCES[:5],
         ("Port for the corrector", str(PORT)),
     )
     assert code == 0, output
@@ -253,6 +254,8 @@ def test_only_what_fails_is_asked_again(folder: Folder) -> None:
         ("Mode", "observe"),
         ("Send those names", "maybe"),
         ("Send those names", "Yes"),
+        ("Phrases separated by commas", 'say "hi"'),
+        ("Phrases separated by commas", "dale comida a Ñoño,modo cine"),
         ("custom_sentences folder, or none", "/does/not/exist"),
         ("custom_sentences folder, or none", str(sentences)),
         ("Port for the corrector", "99999"),
@@ -267,6 +270,7 @@ def test_only_what_fails_is_asked_again(folder: Folder) -> None:
         "off.example:10300: connection refused",
         "Only es and en",
         "Type yes or no",
+        "without quotes",
         "There is no folder /does/not/exist",
         "from 1 to 65535",
     ):
@@ -276,6 +280,7 @@ def test_only_what_fails_is_asked_again(folder: Folder) -> None:
     assert "LANGUAGES=es,en" in lines
     assert "MODE=observe" in lines
     assert "SEND_NAMES_TO_STT=true" in lines
+    assert "PHRASES=dale comida a Ñoño,modo cine" in lines
     assert "PORT=10444" in lines
     assert f"CUSTOM_SENTENCES={sentences}" in lines
 
@@ -322,7 +327,33 @@ def test_the_names_are_only_sent_if_the_user_wants(
         *PREFERENCES[3:],
     )
     assert code == 0, output
-    assert "those names will leave your home" in output
+    assert "they will leave your home" in output
+    assert folder.env == CONFIGURED + after
+
+
+@pytest.mark.parametrize(
+    ("before", "answer", "after"),
+    [
+        ('PHRASES="modo cine"\n', ENTER, 'PHRASES="modo cine"\n'),
+        ("PHRASES=modo cine\n", "none", "PHRASES=\n"),
+        ("PHRASES=modo cine\n", "a dormir", "PHRASES=a dormir\n"),
+        ("", "a dormir", "PHRASES=a dormir\n"),
+    ],
+)
+def test_the_phrases_can_be_kept_changed_or_removed(
+    folder: Folder, before: str, answer: str, after: str
+) -> None:
+    folder.configure()
+    (folder.path / ".env").write_text(CONFIGURED + before)
+    code, output = folder.talk(
+        ("Keep the settings", "n"),
+        ("Address of Home Assistant", ENTER),
+        ("Address of your speech-to-text", ENTER),
+        *PREFERENCES[:3],
+        ("Phrases separated by commas", answer),
+        *PREFERENCES[4:],
+    )
+    assert code == 0, output
     assert folder.env == CONFIGURED + after
 
 
@@ -385,7 +416,7 @@ def test_a_busy_port(folder: Folder) -> None:
             ("Keep the settings", "n"),
             ("Address of Home Assistant", ENTER),
             ("Address of your speech-to-text", ENTER),
-            *PREFERENCES[:4],
+            *PREFERENCES[:5],
             (f"Port {port} is already in use", ENTER),
             ("Docker could not use port", ENTER),
         )
