@@ -89,18 +89,9 @@ docker compose down --rmi all
 
 ## Qué puedes esperar
 
-Estos son los resultados con casas inventadas y frases que se dejaron aparte, de modo que el programa
-nunca se ajustó mirándolas:
-
-| | Español | Inglés |
-|---|---|---|
-| Órdenes con errores bien resueltas | 48 de 50 | 53 de 54 |
-| Frases que no debían hacer nada y algo hicieron | 1 de 56 | 0 de 55 |
-| Órdenes convertidas en la contraria | 0 | 0 |
-
-Son errores escritos, no grabaciones, así que tus números serán distintos. Si prefieres mirarlo antes
-de confiar, elige el modo `observe` al instalarlo: no cambia nada y anota en el registro cuándo habría
-corregido algo.
+No arregla todas las frases, y alguna vez puede equivocarse. Si prefieres mirarlo antes de confiar,
+elige el modo `observe` al instalarlo: no cambia nada y anota en el registro cuándo habría corregido
+algo.
 
 Hay cosas que no hace:
 

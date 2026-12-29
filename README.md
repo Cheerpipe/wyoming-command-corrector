@@ -89,18 +89,9 @@ docker compose down --rmi all
 
 ## What to expect
 
-These are the results with invented homes and sentences that were set aside, so the program was
-never adjusted to them:
-
-| | English | Spanish |
-|---|---|---|
-| Commands with mistakes that were solved | 53 of 54 | 48 of 50 |
-| Sentences that should do nothing and did something | 0 of 55 | 1 of 56 |
-| Commands turned into the opposite | 0 | 0 |
-
-They are written mistakes, not recordings, so your own numbers will be different. If you prefer to
-see it before trusting it, choose the `observe` mode in the setup: it changes nothing and writes in
-the log when it would have corrected something.
+It won't fix every sentence, and once in a while it may be wrong. If you prefer to see it before
+trusting it, choose the `observe` mode in the setup: it changes nothing and writes in the log when it
+would have corrected something.
 
 Some things it does not do:
 
