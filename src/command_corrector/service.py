@@ -4,8 +4,8 @@ import asyncio
 import logging
 import re
 import time
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -18,10 +18,11 @@ from .engine.decision import CheckKind, Decision, Outcome, unchanged
 from .grammar import LocalGrammar
 from .hass.cache import HomeCache
 from .languages import load_pack
+from .logs import VERBOSE, Details
 from .pipeline import confirms, opens_something
 from .plain_yaml import load
 from .settings import Mode, Settings
-from .understanding import Source, Understanding
+from .understanding import Source, Understanding, what_it_does
 from .user_config.files import UserFiles
 
 OFFLINE_SCORE = 0.92  # without Home Assistant to confirm, only what is almost certain
@@ -46,6 +47,12 @@ class _Ready:
     engine: Engine
     grammar: LocalGrammar
     names: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _Step:
+    at: float  # milliseconds since the sentence arrived
+    what: str
 
 
 class CorrectionService:
@@ -83,6 +90,7 @@ class CorrectionService:
             len(home.entities),
             len(home.areas),
             len(home.triggers),
+            extra=Details({"event": "home", "entities": len(home.entities)})(),
         )
 
     async def watch_files(self, every: float = FILES_EVERY) -> None:
@@ -169,24 +177,40 @@ class CorrectionService:
         ready = next(iter(self._ready.values()), None)
         return list(ready.names[:limit]) if ready else []
 
-    async def correct(self, text: str, language: str | None) -> str:
-        """Return the final text. Whatever happens, it returns something and in time."""
-        if self._settings.mode is Mode.OFF:
-            return text
-        start = time.perf_counter()
-        try:
-            async with asyncio.timeout(self._settings.max_delay_ms / 1000):
-                decision = await self.decide(text, language)
-        except TimeoutError:
-            decision = unchanged(text, Outcome.TIMEOUT, "it was taking too long")
-        except Exception:  # the original text is always better than no text
-            _LOGGER.exception("The correction failed; the original text is used")
-            decision = unchanged(text, Outcome.ERROR, "internal error")
-        self._write_down(decision, (time.perf_counter() - start) * 1000)
-        return text if self._settings.mode is Mode.OBSERVE else decision.result
+    async def correct(
+        self, text: str, language: str | None, stt_seconds: float | None = None
+    ) -> str:
+        """Return the final text. Whatever happens, it returns something and in time.
 
-    async def decide(self, text: str, language: str | None) -> Decision:
-        """Correct and confirm. The caller sets the time limit."""
+        `stt_seconds` is what the speech-to-text took, only to write it down.
+        """
+        start = time.perf_counter()
+        steps: list[_Step] = []
+
+        def note(step: str) -> None:
+            steps.append(_Step(_milliseconds(start), step))
+
+        if self._settings.mode is Mode.OFF:
+            decision = unchanged(text, Outcome.NO_CANDIDATE, "MODE is off")
+        else:
+            try:
+                async with asyncio.timeout(self._settings.max_delay_ms / 1000):
+                    decision = await self.decide(text, language, note)
+            except TimeoutError:
+                decision = unchanged(text, Outcome.TIMEOUT, "it was taking too long")
+            except Exception:  # the original text is always better than no text
+                _LOGGER.exception("The correction failed; the original text is used")
+                decision = unchanged(text, Outcome.ERROR, "internal error")
+        final = text if self._settings.mode is Mode.OBSERVE else decision.result
+        self._write_down(decision, final, language, steps, _milliseconds(start), stt_seconds)
+        return final
+
+    async def decide(
+        self, text: str, language: str | None, note: Callable[[str], None] = lambda _: None
+    ) -> Decision:
+        """Correct and confirm, telling each step. The caller sets the time limit."""
+        if not text.strip():
+            return unchanged(text, Outcome.NO_CANDIDATE, "the speech-to-text heard nothing")
         code = self.language_for(language)
         if code is None:
             return unchanged(text, Outcome.UNSUPPORTED, "there is no pack for this language")
@@ -199,33 +223,47 @@ class CorrectionService:
         # The local grammar is the same one Home Assistant uses. If it understands the sentence
         # there is nothing to correct, and asking would only add a delay.
         known = ready.grammar.understand(text)
+        room_needed = False
         if known is None:
             known = ready.grammar.understand(text, in_a_room=True)
             if known is not None and known.accepts_anything:
                 # "put the britness at 30%" would search for music called like that.
                 known = None
+            room_needed = known is not None
+        note(f"grammar{', if the room is known' if room_needed else ''}: {what_it_does(known)}")
         if known is None:
-            decision = ready.engine.correct(text)
+            decision = ready.engine.correct(text, note)
         elif known.source is Source.TRIGGER and "{" in known.template:
-            decision = ready.engine.correct_open_parts(text, known.template)
+            decision = ready.engine.correct_open_parts(text, known.template, note)
         else:
             return unchanged(text, Outcome.UNDERSTOOD, "Home Assistant understands it")
+        for part in decision.parts:
+            if part.kind not in {"action", "extra"}:  # the action was told before
+                note(f"{part.kind}: {part.heard!r} -> {part.matched!r} ({part.score:.0%})")
         if not decision.changed or decision.check is None:
             return decision
-        return await self._confirm(ready, decision, code, known)
+        return await self._confirm(ready, decision, code, known, note)
 
     async def _confirm(
-        self, ready: _Ready, decision: Decision, code: str, known: Understanding | None
+        self,
+        ready: _Ready,
+        decision: Decision,
+        code: str,
+        known: Understanding | None,
+        note: Callable[[str], None],
     ) -> Decision:
         """Nothing goes out unless Home Assistant understands it as intended."""
         check = decision.check
         assert check is not None  # noqa: S101 - the caller looked at it
         answers = None
         if self.interpreter is not None:
+            note("asking Home Assistant about both sentences, without running them")
             answers = await self.interpreter.interpret([decision.original, decision.result], code)
         in_a_room = check.kind is CheckKind.ROOM
         if answers is not None:
             before, after = answers
+            note(f"Home Assistant, {decision.original!r}: {what_it_does(before)}")
+            note(f"Home Assistant, {decision.result!r}: {what_it_does(after)}")
             if before is not None and before.template != (known.template if known else None):
                 return unchanged(
                     decision.original, Outcome.UNDERSTOOD, "Home Assistant understands it"
@@ -234,9 +272,12 @@ class CorrectionService:
             if in_a_room and after is None:
                 # Home Assistant does not know the room now, but it will when the order arrives.
                 after, by = ready.grammar.understand(decision.result, in_a_room=True), "the grammar"
+                note(f"grammar, once the room is known: {what_it_does(after)}")
         else:
             by = "the local grammar"
             after = ready.grammar.understand(decision.result, in_a_room=in_a_room)
+            note("Home Assistant is not available")
+            note(f"grammar, {decision.result!r}: {what_it_does(after)}")
             if not decision.only_candidate or (decision.score or 0) < OFFLINE_SCORE:
                 return decision.rejected(
                     Outcome.UNCONFIRMED, "Home Assistant could not be asked to confirm it"
@@ -249,21 +290,55 @@ class CorrectionService:
 
     # ---------------------------------------------------------------- telling what happened
 
-    def _write_down(self, decision: Decision, milliseconds: float) -> None:
-        _LOGGER.info("%s, %.0f ms", describe(decision, self._settings.mode), milliseconds)
-        if self._settings.log_transcripts:
-            _LOGGER.info("  heard:  %r", decision.original)
-            if decision.changed:
-                _LOGGER.info("  result: %r", decision.result)
-            for part in decision.parts:
-                if part.kind != "extra":
-                    _LOGGER.info(
-                        "  %s: %r -> %r (%.0f%%)",
-                        part.kind,
-                        part.heard,
-                        part.matched,
-                        part.score * 100,
-                    )
+    def _write_down(
+        self,
+        decision: Decision,
+        final: str,
+        language: str | None,
+        steps: Sequence[_Step],
+        took: float,
+        stt_seconds: float | None,
+    ) -> None:
+        """Write one message with everything, so two sentences at once do not get mixed."""
+        heard = decision.original
+        understood = None  # unknown: the grammar was not even asked
+        if steps:
+            understood = decision.outcome is Outcome.UNDERSTOOD or final != heard
+        details = Details(
+            {
+                "event": "sentence",
+                "outcome": decision.outcome,
+                "reason": decision.reason,
+                "score": decision.score,
+                "confirmed_by": decision.confirmed_by or None,
+                "changed": final != heard,
+                # If not, a language model answers it, or nobody does.
+                "understood_locally": understood,
+                "mode": self._settings.mode,
+                "language": language,
+                "took_ms": round(took, 1),
+                "stt_ms": None if stt_seconds is None else round(stt_seconds * 1000),
+            },
+            {
+                "heard": heard,
+                "proposed": decision.result if decision.changed else None,
+                "sent": final,
+                "parts": [asdict(part) for part in decision.parts if part.kind != "extra"],
+                "steps": [{"at_ms": round(step.at, 1), "what": step.what} for step in steps],
+            },
+            [
+                f"  in:  {heard!r} (language: {language or 'not given'})",
+                *(f"  {step.at:4.0f} ms  {step.what}" for step in steps),
+                f"  out: {final!r}" + (" (unchanged)" if final == heard else ""),
+            ],
+        )
+        level = VERBOSE if self._settings.mode is Mode.OFF else logging.INFO
+        summary = describe(decision, self._settings.mode)
+        _LOGGER.log(level, "%s, %.0f ms", summary, took, extra=details())
+
+
+def _milliseconds(start: float) -> float:
+    return (time.perf_counter() - start) * 1000
 
 
 def describe(decision: Decision, mode: Mode = Mode.CORRECT) -> str:

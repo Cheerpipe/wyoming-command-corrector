@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import logging
+import time
 from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
@@ -13,7 +14,7 @@ CONNECT_SECONDS = 5
 SUFFIX = "with Command Corrector"
 _LOGGER = logging.getLogger(__name__)
 
-type Correct = Callable[[str, str | None], Awaitable[str]]
+type Correct = Callable[[str, str | None, float | None], Awaitable[str]]  # with what the STT took
 type Names = Callable[[], Sequence[str]]
 
 
@@ -40,6 +41,7 @@ class Session:
         self._names = names
         self._language: str | None = None
         self._owed = False  # the client is waiting for a transcript
+        self._audio_ended: float | None = None
 
     async def run(self) -> None:
         stt_writer: asyncio.StreamWriter | None = None
@@ -105,16 +107,23 @@ class Session:
             if names and not data.get("transcript_names"):
                 return event.with_data({**data, "transcript_names": names})
         elif event.type == "audio-start":
-            self._owed = True
+            self._owed, self._audio_ended = True, None
+        elif event.type == "audio-stop":
+            self._audio_ended = time.perf_counter()
         return event
 
     async def _answer(self, event: RawEvent) -> RawEvent:
         if event.type == "transcript":
             self._owed = False
             text = event.data.get("text")
-            if isinstance(text, str) and text.strip():
+            if isinstance(text, str):
                 language = self._language or event.data.get("language")
-                final = await self._correct(text, language if isinstance(language, str) else None)
+                took = None
+                if self._audio_ended is not None:
+                    took = time.perf_counter() - self._audio_ended
+                final = await self._correct(
+                    text, language if isinstance(language, str) else None, took
+                )
                 if final != text:
                     return event.with_data({**event.data, "text": final})
         elif event.type == "error":

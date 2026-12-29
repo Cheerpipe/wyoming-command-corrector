@@ -12,6 +12,12 @@ services:
       DATA_DIR: /data
       HASS_TOKEN_FILE: /run/secrets/hass_token
       HASS_SENTENCES_DIR: /custom_sentences
+    # Docker keeps what the program writes, but no more than this.
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
     volumes:
       - ./data:/data
       # Without CUSTOM_SENTENCES in your .env, there is simply nothing here.

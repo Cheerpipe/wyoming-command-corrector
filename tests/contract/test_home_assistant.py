@@ -400,7 +400,7 @@ async def test_the_voice_of_home_assistant_goes_through(running: Server) -> None
     stt = FakeStt("ensiende la lus del belador")
     await stt.start()
 
-    async def correct(text: str, language: str | None) -> str:
+    async def correct(text: str, language: str | None, _: float | None) -> str:
         assert language == "es"
         return "enciende Velador" if text == stt.text else text
 

@@ -64,6 +64,9 @@ Si tu STT siempre escribe la misma palabra mal, anótala en `replacements`, en
 Si `explain` la corrige pero tu asistente no, mira qué STT está elegido en **Ajustes → Asistentes de voz**
 y revisa que `MODE` sea `correct`.
 
+Para ver lo mismo con todo lo que dices, usa por un tiempo el nivel `verbose` del
+[registro](configuracion.md#el-registro).
+
 ## Corrige bien, pero responde el modelo de lenguaje
 
 Activa **Preferir manejar comandos localmente** en tu asistente de voz. Sin eso, Home Assistant le envía

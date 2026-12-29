@@ -1,6 +1,7 @@
 """The program as it runs in the container, with everything around it simulated."""
 
 import asyncio
+import json
 import os
 import signal
 import sys
@@ -13,6 +14,7 @@ from wyoming.audio import AudioChunk, AudioStop
 from wyoming.client import AsyncTcpClient
 
 from accuracy import load_home
+from command_corrector.logs import LOG_FILE
 from fakes.hass import TOKEN, FakeHass
 from fakes.stt import FakeStt
 
@@ -99,6 +101,25 @@ async def test_from_voice_to_corrected_text(world: World) -> None:
     assert TOKEN not in log
     data = Path(world.environment["DATA_DIR"])
     assert sorted(path.name for path in data.iterdir()) == ["cache", "en.yaml", "es.yaml"]
+
+
+async def test_the_log_file_is_complete_when_it_stops(world: World) -> None:
+    process = await world.start("run", LOG_FILE_LEVEL="verbose")
+    log = await wait_for(process, "The home was read")
+    await say_something()
+    process.send_signal(signal.SIGTERM)
+    async with asyncio.timeout(8):
+        log += (await process.communicate())[0].decode()
+    assert "LOG_FILE_LEVEL is verbose" in log
+    assert "belador" not in log
+    text = (Path(world.environment["DATA_DIR"]) / LOG_FILE).read_text()
+    assert TOKEN not in text
+    entries = [json.loads(line) for line in text.splitlines()]
+    assert entries[0]["event"] == "start"
+    sentence = next(entry for entry in entries if entry.get("event") == "sentence")
+    assert sentence["sent"] == "enciende Velador"
+    assert sentence["stt_ms"] is not None
+    assert entries[-1]["message"] == "Stopping"
 
 
 async def test_it_transcribes_without_home_assistant(world: World) -> None:

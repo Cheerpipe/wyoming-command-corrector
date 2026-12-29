@@ -60,6 +60,9 @@ If your speech-to-text always writes the same wrong word, add it to `replacement
 If `explain` corrects it but your assistant doesn't, look at which speech-to-text is chosen in **Settings
 → Voice assistants**, and check that `MODE` is `correct`.
 
+To see the same for everything you say, use the `verbose` level of [the log](configuration.md#the-log) for
+a while.
+
 ## It corrects well, but the language model answers
 
 Turn on **Prefer handling commands locally** in your voice assistant. Without that, Home Assistant sends

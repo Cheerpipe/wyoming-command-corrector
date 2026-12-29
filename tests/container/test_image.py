@@ -18,6 +18,7 @@ from wyoming.audio import AudioStop
 from wyoming.client import AsyncTcpClient
 
 from accuracy import load_home
+from command_corrector.logs import LOG_FILE
 from fakes.hass import TOKEN, FakeHass
 from fakes.stt import FakeStt
 
@@ -150,10 +151,26 @@ done 2>/dev/null
 
 async def test_read_only_everywhere(container: Container) -> None:
     container.start(
-        "--read-only", "--tmpfs=/run:exec", "--tmpfs=/tmp", "--env=S6_READ_ONLY_ROOT=1", data="ro"
+        "--read-only",
+        "--tmpfs=/run:exec",
+        "--tmpfs=/tmp",
+        "--env=S6_READ_ONLY_ROOT=1",
+        data="ro",
+        LOG_FILE_LEVEL="verbose",
     )
     await container.until_logged("The home was read")
+    assert "The log file cannot be created" in container.logs
     assert await container.say() == "enciende Velador"
+
+
+async def test_the_log_stays_in_the_data_folder(container: Container) -> None:
+    container.start(LOG_FILE_LEVEL="verbose")
+    await container.until_logged("The home was read")
+    await container.say()
+    docker("stop", container.name)
+    text = (container.data / LOG_FILE).read_text()
+    assert '"sent": "enciende Velador"' in text
+    assert TOKEN not in text
 
 
 async def test_without_home_assistant(container: Container) -> None:

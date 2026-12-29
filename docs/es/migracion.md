@@ -41,7 +41,7 @@ El registro te dirá qué puedes borrar:
 | `CORRECTION_THRESHOLD=0` | `MODE=off` |
 | `LIMIT_SENTENCES` | No existe. Lo que no se reconoce sale como llegó, para que tu modelo de lenguaje pueda responder |
 | `ALLOW_UNKNOWN` | No existe, por la misma razón |
-| `DEBUG_LOGGING` | `LOG_LEVEL=debug`, y `LOG_TRANSCRIPTS=true` para ver las frases |
+| `DEBUG_LOGGING` | `LOG_LEVEL=verbose` |
 
 ## Qué vas a notar
 

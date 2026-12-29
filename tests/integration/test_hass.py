@@ -7,6 +7,7 @@ import stat
 from collections.abc import AsyncIterator, Callable
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -24,6 +25,7 @@ from command_corrector.hass.client import (
 )
 from command_corrector.hass.monitor import HomeMonitor
 from command_corrector.hass.snapshot import build_home, read_home
+from command_corrector.logs import VERBOSE, Details
 from command_corrector.service import CorrectionService
 from command_corrector.settings import Mode, Settings
 from fakes.hass import TOKEN, FakeHass
@@ -339,15 +341,65 @@ async def test_modes_languages_and_no_home(
     assert "It would be corrected" in caplog.text
     assert "belador" not in caplog.text
 
-    off = CorrectionService(settings_for(tmp_path, mode=Mode.OFF, log_transcripts=True))
+    off = CorrectionService(settings_for(tmp_path, mode=Mode.OFF))
     await off.update_home(hass.home)
     assert await off.correct(text, "es") == text
 
-    normal = CorrectionService(settings_for(tmp_path, log_transcripts=True))
+    normal = CorrectionService(settings_for(tmp_path))
     await normal.update_home(hass.home)
     assert await normal.correct(text, "fr") == text
     assert await normal.correct(text, None) == "enciende Velador"
-    assert "belador" in caplog.text
+    assert "belador" not in caplog.text
+
+
+async def test_the_log_tells_what_came_in_each_step_and_what_went_out(
+    hass: FakeHass, tmp_path: Path, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level(VERBOSE)
+
+    async def told(text: str, **changes: object) -> tuple[str, dict[str, Any]]:
+        subject = CorrectionService(settings_for(tmp_path, **changes))
+        async with HassClient(hass.uri, TOKEN) as client:
+            subject.interpreter = client
+            await subject.use(hass.home)
+            caplog.clear()
+            await subject.correct(text, "es", 0.25)
+        assert len(caplog.records) == 1, "one message, so two sentences do not get mixed"
+        details: Details = caplog.records[0].details  # type: ignore[attr-defined]
+        assert not text or text not in repr(details.facts) + caplog.messages[0]
+        return "\n".join(details.lines), {**details.facts, **details.private}
+
+    text, data = await told("ensiende la lus del belador")
+    assert "in:  'ensiende la lus del belador' (language: es)" in text
+    assert "grammar: does not understand it" in text
+    assert "name: 'belador' -> 'Velador' (99%)" in text
+    assert "'enciende Velador': HassTurnOn, for light.velador" in text
+    assert text.endswith("out: 'enciende Velador'")
+    assert (data["heard"], data["sent"]) == ("ensiende la lus del belador", "enciende Velador")
+    assert data["understood_locally"] is data["changed"] is True
+    assert data["stt_ms"] == 250
+    assert data["steps"][-1]["at_ms"] <= data["took_ms"]
+    assert data["parts"][1]["matched"] == "Velador"
+
+    text, data = await told("enciende el velador")
+    assert "grammar: HassTurnOn, for light.velador" in text
+    assert data["understood_locally"] is True
+    assert data["changed"] is False
+
+    assert "because of 'no'" in (await told("no apagues el belador"))[0]
+    assert "before the action there is 'mi'" in (await told("mi hermano apaga el belador"))[0]
+    text, data = await told("cuéntame un chiste")
+    assert "action: none was found" in text
+    assert text.endswith("out: 'cuéntame un chiste' (unchanged)")
+    assert data["understood_locally"] is False
+    assert (await told(""))[1]["reason"] == "the speech-to-text heard nothing"
+
+    _, data = await told("ensiende el belador", mode=Mode.OBSERVE)
+    assert (data["proposed"], data["sent"]) == ("enciende Velador", "ensiende el belador")
+    assert data["understood_locally"] is False
+    _, data = await told("ensiende el belador", mode=Mode.OFF)
+    assert data["reason"] == "MODE is off"
+    assert data["understood_locally"] is None
 
 
 async def test_an_internal_error_lets_the_original_through(

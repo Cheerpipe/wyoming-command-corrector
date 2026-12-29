@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .addresses import DEFAULT_URI, normalize_hass, normalize_wyoming
 from .languages import AVAILABLE
+from .logs import LEVELS, OFF
 
 _TRUE = {"true", "yes", "1", "on"}
 _FALSE = {"false", "no", "0", "off", ""}
@@ -41,8 +42,8 @@ class Settings:
     allow_sensitive_actions: bool = False
     hass_sentences_dir: Path | None = None
     data_dir: Path = Path("/data")
-    log_level: str = "INFO"
-    log_transcripts: bool = False
+    log_level: str = "info"
+    log_file_level: str = OFF
 
 
 def load_settings(environment: Mapping[str, str]) -> Settings:
@@ -119,8 +120,8 @@ def load_settings(environment: Mapping[str, str]) -> Settings:
         allow_sensitive_actions=flag("ALLOW_SENSITIVE_ACTIONS"),
         hass_sentences_dir=Path(sentences_dir) if sentences_dir else None,
         data_dir=Path(values.get("DATA_DIR", "/data")),
-        log_level=one_of("LOG_LEVEL", ("DEBUG", "INFO", "WARNING", "ERROR"), "INFO"),
-        log_transcripts=flag("LOG_TRANSCRIPTS"),
+        log_level=one_of("LOG_LEVEL", tuple(LEVELS), "info"),
+        log_file_level=one_of("LOG_FILE_LEVEL", (OFF, *LEVELS), OFF),
     )
     if problems:
         raise SettingsError(problems)

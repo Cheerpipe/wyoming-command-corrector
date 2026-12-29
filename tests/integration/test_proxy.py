@@ -20,7 +20,7 @@ from command_corrector.wyoming.session import SUFFIX, Names
 from fakes.stt import INFO, FakeStt
 
 
-async def shout(text: str, language: str | None) -> str:
+async def shout(text: str, language: str | None, _: float | None = None) -> str:
     """A corrector that is easy to recognize."""
     return f"{text.upper()} [{language}]"
 
@@ -137,7 +137,9 @@ async def test_partial_texts_pass_untouched_and_the_order_is_kept() -> None:
                 await write_event(writer, make_event(kind, data))
         return True
 
-    async def slow(text: str, language: str | None) -> str:
+    async def slow(text: str, language: str | None, took: float | None) -> str:
+        assert took is not None
+        assert took >= 0
         await asyncio.sleep(0.05)
         return text.upper()
 

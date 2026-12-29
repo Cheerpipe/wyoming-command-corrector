@@ -26,14 +26,14 @@ docker compose up -d
 | `ALLOW_SENSITIVE_ACTIONS` | `false` | Allow correcting commands that open or unlock |
 | `SEND_NAMES_TO_STT` | `false` | Send the names of your home to the speech-to-text |
 | `MAX_STT_NAMES` | `200` | How many names to send at most |
-| `LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error` |
-| `LOG_TRANSCRIPTS` | `false` | Write in the log what was heard and what came out |
+| `LOG_LEVEL` | `info` | Level of what `docker compose logs` shows |
+| `LOG_FILE_LEVEL` | `off` | Level of what is saved in `data/logs` |
 | `CUSTOM_SENTENCES` | | Your `custom_sentences` folder of Home Assistant |
 
 ### When it is worth changing them
 
 **`MODE=observe`** is a good way to begin. The text always goes out as it came, and the log tells when
-something would have been corrected. Turn on `LOG_TRANSCRIPTS` too if you want to see the sentences.
+something would have been corrected. Add `LOG_LEVEL=verbose` if you want to see the sentences.
 
 **`MAX_DELAY_MS`** is a limit, not a delay that is always added. When the time is over, the original
 text goes out. Raise it if the log often says `it was taking too long`; that happens when Home
@@ -47,8 +47,7 @@ decides whether a misheard one may be fixed.
 better than any correction. Many ignore the list. If yours runs in the cloud, the names of your
 devices and rooms will leave your home, so the decision is yours.
 
-**`LOG_TRANSCRIPTS`** is useful for finding a problem. Remember to turn it off afterwards: everything
-said to your assistant would be written there.
+**`LOG_LEVEL` and `LOG_FILE_LEVEL`** are explained [below](#the-log).
 
 **`CUSTOM_SENTENCES`** is for those who write their own sentences in Home Assistant's
 `custom_sentences` folder. Home Assistant doesn't share them in any other way. The folder has to be
@@ -59,6 +58,55 @@ If you don't use the `compose.yaml` of the project, there are a few more: `HASS_
 file with the token, or `HASS_TOKEN` the token itself; `URI` is where the corrector listens
 (`tcp://0.0.0.0:10310`); `DATA_DIR` is the folder of your files (`/data`), and `HASS_SENTENCES_DIR` the
 place where you mounted `custom_sentences`.
+
+## The log
+
+There are two logs, and each one has its level. `LOG_LEVEL` decides what you see with
+`docker compose logs`. `LOG_FILE_LEVEL` decides what is saved in `data/logs/command-corrector.jsonl`, which
+is kept even if you update the container or create it again.
+
+| Level | What it writes |
+|---|---|
+| `off` | Nothing. Only for the file |
+| `error`, `warning` | Only problems |
+| `info` | Also what happened with each sentence and how long it took, without telling what was said |
+| `verbose` | Also the sentence that came in, each step of the decision and what went out |
+| `debug` | Also the details of the libraries, for programmers |
+
+With `verbose` you can find out why a sentence ended up in your language model:
+
+```text
+INFO    Corrected: approximate match (97%), confirmed by Home Assistant, 162 ms
+  in:  'ensiende la lus del belador' (language: es)
+     1 ms  grammar: does not understand it
+     2 ms  action: 'ensiende' -> 'enciende' (97%)
+     4 ms  candidates: 'enciende Velador' (97%)
+     4 ms  name: 'belador' -> 'Velador' (99%)
+     4 ms  type: 'luz' -> 'luz' (99%)
+     4 ms  asking Home Assistant about both sentences, without running them
+   162 ms  Home Assistant, 'ensiende la lus del belador': does not understand it
+   162 ms  Home Assistant, 'enciende Velador': HassTurnOn, for light.velador
+  out: 'enciende Velador'
+```
+
+To collect data for a few days and look at it later, the easiest way is to keep the console quiet and save
+everything in the file:
+
+```bash
+LOG_LEVEL=info
+LOG_FILE_LEVEL=verbose
+```
+
+The file has one JSON object per line, easy to read for other programs. Besides the steps, each sentence
+has `outcome` and `reason` (what was decided and why), `understood_locally` (whether Home Assistant can
+handle the text that went out without a language model), `took_ms` (the time of the corrector) and `stt_ms`
+(the time of your speech-to-text since you stopped talking). When it reaches 5 MB it starts a new one and
+keeps the previous five, so it never takes more than 30 MB.
+
+**Take care of that file.** With `verbose` or `debug` it has everything that was said to your assistant and
+the names of your home. It never includes your token, only its owner can read it and it doesn't leave your
+computer, but think about it before sharing it. To delete it, remove the `data/logs` folder and restart the
+container.
 
 ## Your words
 

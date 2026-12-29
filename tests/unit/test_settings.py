@@ -62,13 +62,15 @@ def test_values_are_read() -> None:
             "MODE": "Observe",
             "LANGUAGES": "es-CL, en_US",
             "ALLOW_SENSITIVE_ACTIONS": "TRUE",
-            "LOG_LEVEL": "debug",
+            "LOG_LEVEL": "Verbose",
+            "LOG_FILE_LEVEL": "debug",
         }
     )
     assert settings.mode is Mode.OBSERVE
     assert settings.languages == ("es", "en")
     assert settings.allow_sensitive_actions
-    assert settings.log_level == "DEBUG"
+    assert settings.log_level == "verbose"
+    assert settings.log_file_level == "debug"
 
 
 @pytest.mark.parametrize(

@@ -43,7 +43,7 @@ still accepted. The log will tell you what you can delete:
 | `CORRECTION_THRESHOLD=0` | `MODE=off` |
 | `LIMIT_SENTENCES` | It doesn't exist. What isn't recognized goes out as it came, so your language model can still answer it |
 | `ALLOW_UNKNOWN` | It doesn't exist, for the same reason |
-| `DEBUG_LOGGING` | `LOG_LEVEL=debug`, and `LOG_TRANSCRIPTS=true` to see the sentences |
+| `DEBUG_LOGGING` | `LOG_LEVEL=verbose` |
 
 ## What you will notice
 

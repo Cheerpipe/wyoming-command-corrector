@@ -1,6 +1,7 @@
 """Deciding what was said: a single clear answer, or none."""
 
 import re
+from collections.abc import Callable
 
 from ..catalog.index import HomeIndex
 from ..user_config.models import EMPTY, UserConfig
@@ -12,6 +13,12 @@ from .sentences import SentenceReader
 from .text import Token, fold
 from .verbs import Action, Doubt, VerbFinder, phrase_at
 from .vocabulary import MARGIN, Vocabulary
+
+type Note = Callable[[str], None]
+
+
+def _nobody(_: str) -> None:
+    """Nobody wants to know the steps."""
 
 
 class Engine:
@@ -40,9 +47,14 @@ class Engine:
             key=lambda item: -len(item[0]),
         )
 
-    def correct(self, text: str) -> Decision:
-        """Return the correction of a sentence, or the same sentence and the reason."""
+    def correct(self, text: str, note: Note = _nobody) -> Decision:
+        """Return the correction of a sentence, or the same sentence and the reason.
+
+        `note` receives each step, for whoever wants to follow them.
+        """
         replaced = self._replace(text)
+        if replaced != text:
+            note(f"your replacements turn it into {replaced!r}")
         tokens = self._pack.tokenize(replaced)
         if not tokens:
             return unchanged(text, Outcome.NO_CANDIDATE, "there are no words")
@@ -51,27 +63,36 @@ class Engine:
         guards = find_guards(text, self._pack.tokenize(text), self._pack)
         guards += find_guards(replaced, tokens, self._pack) if replaced != text else ()
 
+        if guards:
+            signs = ", ".join(repr(" ".join(guard.words)) for guard in guards)
+            note(f"it may not be an order, because of {signs}")
+
         action = self._verbs.find(tokens)
         candidates = [*self._sentences.complete(tokens), *self._sentences.with_open_parts(tokens)]
         problem = ""
         if isinstance(action, Doubt):
             problem = action.reason
+            note(f"action: {problem}")
             candidates = [c for c in candidates if c.score >= 0.97]
         elif action is not None:
-            penalty, problem = self._before(action)
+            note(f"action: {action.heard!r} -> {action.form.text!r} ({action.score:.0%})")
+            penalty, problem = self._before(action, note)
             if problem:
                 candidates = [c for c in candidates if self._keeps_verb(c, action)]
             else:
                 candidates += self._commands.read(action, penalty)
+        else:
+            note("action: none was found")
         allowed = [c for c in candidates if all(g.excused_by(c.words) for g in guards)]
         if guards and not allowed:
             return unchanged(text, Outcome.BLOCKED, _guard_reason(guards))
         if allowed:
-            return self._choose(text, allowed)
+            return self._choose(text, allowed, note)
+        note("no device, area or sentence of the home fits")
         if isinstance(action, Action) and not problem and not guards:
             fixed = self._commands.repair_for_room(replaced, tokens, action)
             if fixed is not None:
-                return self._choose(text, [fixed])
+                return self._choose(text, [fixed], note)
         if replaced != text and not problem:
             if self._sentences.is_sensitive(replaced) and not self._allow_sensitive:
                 return unchanged(text, Outcome.SENSITIVE, "it could open or unlock something")
@@ -90,7 +111,7 @@ class Engine:
             return unchanged(text, Outcome.BLOCKED, problem)
         return unchanged(text, Outcome.NO_CANDIDATE, "nothing in the home is close enough")
 
-    def correct_open_parts(self, text: str, template: str) -> Decision:
+    def correct_open_parts(self, text: str, template: str, note: Note = _nobody) -> Decision:
         """Fix the open parts of an automation sentence Home Assistant already accepts.
 
         Home Assistant takes anything there, so "clean the kitchin" looks understood although
@@ -108,10 +129,12 @@ class Engine:
         found = [c for c in found if c.text.casefold() != text.casefold()]
         if not found:
             return unchanged(text, Outcome.UNDERSTOOD, "Home Assistant understands it")
-        return self._choose(text, found)
+        return self._choose(text, found, note)
 
-    def _choose(self, text: str, candidates: list[Candidate]) -> Decision:
+    def _choose(self, text: str, candidates: list[Candidate], note: Note) -> Decision:
         candidates.sort(key=lambda c: (-c.rank, -c.score, len(c.text), c.text))
+        shown = list({c.text: f"{c.text!r} ({c.score:.0%})" for c in reversed(candidates)}.items())
+        note("candidates: " + ", ".join(words for _, words in shown[:-4:-1]))
         best = candidates[0]
         rivals = [
             c for c in candidates[1:] if c.destination != best.destination and c.text != best.text
@@ -170,7 +193,7 @@ class Engine:
             pattern.search(text) for pattern in self._never_patterns
         )
 
-    def _before(self, action: Action) -> tuple[int, str]:
+    def _before(self, action: Action, note: Note) -> tuple[int, str]:
         """Check the words before the verb. Returns how many are unknown, and the problem."""
         pack, words = self._pack, action.before
         place = extra = 0
@@ -183,9 +206,12 @@ class Engine:
             else:
                 word = words[place]
                 if word.fold in pack.subjects or word.number is not None:
+                    note(f"before the action there is {word.text!r}, as when someone else does it")
                     return 0, "someone else does it"
                 if self._words.is_meaningful(word):
+                    note(f"before the action there is {word.text!r}, which means something else")
                     return 0, "there is something before the action"
+                note(f"before the action there is {word.text!r}, which is not known")
                 extra, size = extra + 1, 1
             place += size
         if extra > 1:

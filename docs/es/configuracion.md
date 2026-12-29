@@ -26,14 +26,14 @@ docker compose up -d
 | `ALLOW_SENSITIVE_ACTIONS` | `false` | Permite corregir órdenes que abren o desbloquean |
 | `SEND_NAMES_TO_STT` | `false` | Envía los nombres de tu casa al STT |
 | `MAX_STT_NAMES` | `200` | Cuántos nombres enviar como máximo |
-| `LOG_LEVEL` | `info` | `debug`, `info`, `warning` o `error` |
-| `LOG_TRANSCRIPTS` | `false` | Anota en el registro lo que se escuchó y lo que salió |
+| `LOG_LEVEL` | `info` | Nivel de lo que muestra `docker compose logs` |
+| `LOG_FILE_LEVEL` | `off` | Nivel de lo que se guarda en `data/logs` |
 | `CUSTOM_SENTENCES` | | Tu carpeta `custom_sentences` de Home Assistant |
 
 ### Cuándo conviene cambiarlas
 
 **`MODE=observe`** es una buena forma de empezar. El texto sale siempre como llegó, y el registro avisa
-cuándo se habría corregido algo. Activa también `LOG_TRANSCRIPTS` si quieres ver las frases.
+cuándo se habría corregido algo. Agrega `LOG_LEVEL=verbose` si quieres ver las frases.
 
 **`MAX_DELAY_MS`** es un límite, no una demora que se agregue siempre. Cuando se acaba el tiempo, sale el
 texto original. Súbelo si el registro dice a menudo `it was taking too long`; pasa cuando Home Assistant
@@ -47,8 +47,7 @@ decide si se puede arreglar una mal escuchada.
 mejor que cualquier corrección. Muchos ignoran la lista. Si el tuyo funciona en la nube, los nombres de
 tus dispositivos y habitaciones saldrán de tu casa, así que la decisión es tuya.
 
-**`LOG_TRANSCRIPTS`** sirve para encontrar un problema. Acuérdate de desactivarla después: todo lo que se
-le diga a tu asistente quedaría escrito ahí.
+**`LOG_LEVEL` y `LOG_FILE_LEVEL`** se explican [más abajo](#el-registro).
 
 **`CUSTOM_SENTENCES`** es para quien escribe sus propias frases en la carpeta `custom_sentences` de Home
 Assistant, que no las comparte de otra forma. La carpeta tiene que ser accesible desde el computador del
@@ -57,6 +56,54 @@ corrector, y solo se lee. Las frases creadas en automatizaciones no necesitan es
 Si no usas el `compose.yaml` del proyecto, hay algunas más: `HASS_TOKEN_FILE` es el archivo con el token,
 o `HASS_TOKEN` el token mismo; `URI` es donde escucha el corrector (`tcp://0.0.0.0:10310`); `DATA_DIR` es
 la carpeta de tus archivos (`/data`), y `HASS_SENTENCES_DIR` el lugar donde montaste `custom_sentences`.
+
+## El registro
+
+Hay dos registros, y cada uno tiene su nivel. `LOG_LEVEL` decide lo que ves con `docker compose logs`.
+`LOG_FILE_LEVEL` decide lo que se guarda en `data/logs/command-corrector.jsonl`, que se conserva aunque
+actualices o vuelvas a crear el contenedor.
+
+| Nivel | Qué anota |
+|---|---|
+| `off` | Nada. Solo vale para el archivo |
+| `error`, `warning` | Solo los problemas |
+| `info` | También qué pasó con cada frase y cuánto tomó, sin revelar lo que se dijo |
+| `verbose` | También la frase que entró, cada paso de la decisión y lo que salió |
+| `debug` | También los detalles de las bibliotecas, para programadores |
+
+Con `verbose` puedes saber por qué una frase terminó en tu modelo de lenguaje:
+
+```text
+INFO    Corrected: approximate match (97%), confirmed by Home Assistant, 162 ms
+  in:  'ensiende la lus del belador' (language: es)
+     1 ms  grammar: does not understand it
+     2 ms  action: 'ensiende' -> 'enciende' (97%)
+     4 ms  candidates: 'enciende Velador' (97%)
+     4 ms  name: 'belador' -> 'Velador' (99%)
+     4 ms  type: 'luz' -> 'luz' (99%)
+     4 ms  asking Home Assistant about both sentences, without running them
+   162 ms  Home Assistant, 'ensiende la lus del belador': does not understand it
+   162 ms  Home Assistant, 'enciende Velador': HassTurnOn, for light.velador
+  out: 'enciende Velador'
+```
+
+Para juntar datos durante unos días y revisarlos después, lo más cómodo es dejar la consola tranquila y
+guardar todo en el archivo:
+
+```bash
+LOG_LEVEL=info
+LOG_FILE_LEVEL=verbose
+```
+
+El archivo tiene un objeto JSON por línea, fácil de leer para otros programas. Además de los pasos, cada
+frase lleva `outcome` y `reason` (qué se decidió y por qué), `understood_locally` (si Home Assistant puede
+resolver sin un modelo de lenguaje el texto que salió), `took_ms` (lo que tomó el corrector) y `stt_ms` (lo
+que tomó tu STT desde que terminaste de hablar). Al llegar a 5 MB empieza uno nuevo y se conservan los cinco
+anteriores, así que nunca ocupa más de 30 MB.
+
+**Cuida ese archivo.** Con `verbose` o `debug` contiene todo lo que se le dijo a tu asistente y los nombres
+de tu casa. Nunca incluye tu token, solo lo puede leer su dueño y no sale de tu equipo, pero piénsalo antes
+de compartirlo. Para borrarlo, elimina la carpeta `data/logs` y reinicia el contenedor.
 
 ## Tus palabras
 

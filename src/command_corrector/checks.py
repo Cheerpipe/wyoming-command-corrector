@@ -15,7 +15,7 @@ from .languages import AVAILABLE
 from .problems import in_words
 from .service import CorrectionService, describe
 from .settings import Settings
-from .understanding import Understanding
+from .understanding import what_it_does
 from .wyoming.framing import ProtocolError, connect, make_event, read_event, write_event
 
 # `setup` uses these numbers to ask again only for what failed.
@@ -126,14 +126,5 @@ async def explain(settings: Settings, text: str, language: str | None) -> int:
             print(f"  {part.kind}: {part.heard} -> {part.matched} ({part.score:.0%})")
     if decision.outcome is not Outcome.CORRECTED and decision.parts:
         print("  (this is what came closest, but it was not enough)")
-    print(f"Home Assistant: {_what_it_does(answer[0])}")
+    print(f"Home Assistant: {what_it_does(answer[0])}")
     return 0
-
-
-def _what_it_does(understood: Understanding | None) -> str:
-    if understood is None:
-        return "does not understand the result"
-    if understood.intent is None:
-        return f"it is the sentence of an automation ({understood.template})"
-    targets = ", ".join(sorted(understood.targets)) or "nothing in particular"
-    return f"{understood.intent}, for {targets}"

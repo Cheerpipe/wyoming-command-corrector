@@ -370,12 +370,12 @@ Hay dos lugares, cada uno con su propósito. Las **variables de entorno** dicen 
 | `ALLOW_SENSITIVE_ACTIONS` | No | `false` | Permite corregir órdenes que abren o desbloquean |
 | `HASS_SENTENCES_DIR` | No | | Ruta donde montaste, en solo lectura, la carpeta `custom_sentences` de Home Assistant |
 | `DATA_DIR` | No | `/data` | Carpeta de tus archivos |
-| `LOG_LEVEL` | No | `info` | `debug`, `info`, `warning` o `error` |
-| `LOG_TRANSCRIPTS` | No | `false` | Incluye las frases en el registro |
+| `LOG_LEVEL` | No | `info` | Nivel de la consola: `debug`, `verbose`, `info`, `warning` o `error` |
+| `LOG_FILE_LEVEL` | No | `off` | Nivel del archivo `logs/command-corrector.jsonl`, dentro de la carpeta de datos |
 
 Si falta un dato obligatorio, el contenedor no arranca y explica qué falta y dónde ponerlo.
 
-En modo `observe` el texto sale siempre como llegó, pero queda anotado qué se habría corregido. Es la forma recomendada de probarlo los primeros días. Para ver las frases hay que activar también `LOG_TRANSCRIPTS`.
+En modo `observe` el texto sale siempre como llegó, pero queda anotado qué se habría corregido. Es la forma recomendada de probarlo los primeros días. Para ver las frases hay que usar el nivel `verbose`.
 
 ### 9.2 Tus archivos
 
@@ -583,7 +583,9 @@ No changes: Home Assistant understands it, 9 ms
 
 Los mensajes están en inglés, como los de Home Assistant y su comunidad, para que se puedan buscar y compartir. La documentación en español explica cada uno.
 
-Con `LOG_TRANSCRIPTS=true` se agregan la frase original, el resultado y las partes. La opción sirve para diagnosticar y deja un aviso al arrancar, para que no quede encendida por olvido.
+Con el nivel `verbose` se agregan la frase que entró, cada paso de la decisión con el momento en que ocurrió, lo que respondió Home Assistant y el texto que salió, todo en un solo mensaje para que dos frases simultáneas no se mezclen. Al arrancar hay un aviso, para que no quede encendido por olvido.
+
+La consola y el archivo tienen niveles independientes, porque sirven para cosas distintas: una se lee en el momento y el otro se analiza después. Por eso el archivo guarda un objeto JSON por línea. Lo escribe otro hilo, para que un disco lento no demore una frase; rota por tamaño, solo lo puede leer su dueño y, si no se puede escribir, el corrector avisa una vez y sigue trabajando.
 
 También hay un comando para probar una frase sin hablar, y otro, `check`, para probar las conexiones:
 

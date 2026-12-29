@@ -12,7 +12,7 @@ from importlib.metadata import version
 from .checks import check, explain
 from .hass.client import HassClient
 from .hass.monitor import HomeMonitor
-from .logs import set_up_logging
+from .logs import LEVELS, LOG_FILE, VERBOSE, Details, logging_to
 from .service import CorrectionService
 from .settings import Mode, Settings, SettingsError, load_settings
 from .wyoming.server import ProxyServer
@@ -43,8 +43,10 @@ async def run(settings: Settings) -> None:
         def names() -> list[str]:
             return service.names_for_stt(settings.max_stt_names)
 
-    if settings.log_transcripts:
-        _LOGGER.warning("LOG_TRANSCRIPTS is on: everything that is said is written in this log")
+    where = {"LOG_LEVEL": settings.log_level, "LOG_FILE_LEVEL": settings.log_file_level}
+    for option, level in where.items():
+        if LEVELS.get(level, logging.INFO) <= VERBOSE:
+            _LOGGER.warning("%s is %s: everything that is said is written there", option, level)
     if settings.mode is not Mode.CORRECT:
         _LOGGER.warning("MODE is %s: the text always goes out as it came", settings.mode)
 
@@ -72,8 +74,9 @@ def _report(task: asyncio.Task[None]) -> None:
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
+    number = version("wyoming-command-corrector")
     parser = argparse.ArgumentParser(prog="command-corrector", description=__doc__)
-    parser.add_argument("--version", action="version", version=version("wyoming-command-corrector"))
+    parser.add_argument("--version", action="version", version=number)
     commands = parser.add_subparsers(dest="command", title="commands")
     commands.add_parser("run", help="start the proxy (this is what the container does)")
     commands.add_parser("health", help="tell whether the proxy answers")
@@ -110,12 +113,29 @@ def main(arguments: Sequence[str] | None = None) -> int:
     if options.command == "check":
         return asyncio.run(check(settings, options.what, only_language=options.language))
     if options.command == "explain":
-        set_up_logging("WARNING", settings.hass_token)
-        return asyncio.run(explain(settings, options.text, options.language))
-    set_up_logging(settings.log_level, settings.hass_token)
-    try:
-        asyncio.run(run(settings))
-    except OSError as error:
-        _LOGGER.error("It cannot listen on %s: %s", settings.uri, error.strerror or error)
-        return 1
+        with logging_to("warning", settings.hass_token):
+            return asyncio.run(explain(settings, options.text, options.language))
+    log_file = settings.data_dir / LOG_FILE
+    with logging_to(settings.log_level, settings.hass_token, log_file, settings.log_file_level):
+        _LOGGER.info("Starting version %s", number, extra=_started(settings, number)())
+        try:
+            asyncio.run(run(settings))
+        except OSError as error:
+            _LOGGER.error("It cannot listen on %s: %s", settings.uri, error.strerror or error)
+            return 1
     return 0
+
+
+def _started(settings: Settings, number: str) -> Details:
+    """Without the conditions, nobody could understand the rest of the log later."""
+    return Details(
+        {
+            "event": "start",
+            "version": number,
+            "mode": settings.mode,
+            "languages": settings.languages,
+            "max_delay_ms": settings.max_delay_ms,
+            "allow_sensitive_actions": settings.allow_sensitive_actions,
+            "send_names_to_stt": settings.send_names_to_stt,
+        }
+    )
