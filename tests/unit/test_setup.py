@@ -17,9 +17,23 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 HASS, STT = "http://hass.example:8123", "tcp://stt.example:10300"
 TOKEN = "good.token-1234"
-CONFIGURED = (
-    f"# mine\nSTT_URI={STT}\nHASS_URI={HASS}\nLANGUAGES=es\n#PORT=10310\nMAX_DELAY_MS=400\n"
-)
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return int(probe.getsockname()[1])
+
+
+PORT = free_port()  # the usual one may be taken by a real corrector in this computer
+CONFIGURED = f"""# mine
+STT_URI={STT}
+HASS_URI={HASS}
+LANGUAGES=es
+#PORT=10310
+PORT={PORT}
+MAX_DELAY_MS=400
+"""
 
 # It knows one good address, one good token and one good speech-to-text.
 FAKE_DOCKER = r"""#!/bin/sh
@@ -207,16 +221,17 @@ def test_new_install(folder: Folder) -> None:
         ("Address of Home Assistant", "hass.example"),
         ("Paste the token", f"  Bearer {TOKEN} "),
         ("Address of your speech-to-text", "stt.example"),
-        *PREFERENCES,
+        *PREFERENCES[:3],
+        ("Port for the corrector", str(PORT)),
     )
     assert code == 0, output
     assert "Add integration → Wyoming Protocol" in output
-    assert "Port: 10310" in output
+    assert f"Port: {PORT}" in output
     assert folder.token.read_text() == f"{TOKEN}\n"
     assert folder.token.stat().st_mode & 0o777 == 0o600
     assert (folder.path / "data").is_dir()
     changed = set(folder.env.splitlines()) - set((ROOT / ".env.example").read_text().splitlines())
-    assert changed == {f"STT_URI={STT}", f"HASS_URI={HASS}", "LANGUAGES=es"}
+    assert changed == {f"STT_URI={STT}", f"HASS_URI={HASS}", "LANGUAGES=es", f"PORT={PORT}"}
     assert not (folder.path / ".env.bak").exists()
 
 
@@ -331,7 +346,7 @@ def test_a_busy_port(folder: Folder) -> None:
         other.bind(("127.0.0.1", 0))
         other.listen()
         port = other.getsockname()[1]
-        (folder.path / ".env").write_text(f"{CONFIGURED}PORT={port}\n")
+        (folder.path / ".env").write_text(CONFIGURED.replace(str(PORT), str(port)))
         (folder.state / "taken").write_text(str(port + 1))  # only Docker will know about this one
         code, output = folder.talk(
             ("Keep the settings", "n"),

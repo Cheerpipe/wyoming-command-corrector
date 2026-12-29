@@ -72,16 +72,13 @@ env_set() { # env_set KEY VALUE: set, uncomment or append the line in .env
 is_local() { # an address that, inside a container, would mean the container itself
 	[[ $1 =~ ^([a-z]+://)?(localhost|127\.[0-9.]+|0\.0\.0\.0|\[::1\])(:|/|$) ]]
 }
-host_ip() { # the address of this computer in the local network, or nothing
+host_ip() { # host_ip IP: the address that another device sees when this computer talks to it
 	local device
 	if command -v ip >/dev/null; then
-		ip -4 route get 192.0.2.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n 1
-	elif command -v ipconfig >/dev/null; then
-		# With a VPN the default way out has no local address, so the usual ones come next.
-		for device in $(route -n get default 2>/dev/null | sed -n 's/^ *interface: //p') en0 en1 en2; do
-			ipconfig getifaddr "$device" 2>/dev/null && return
-		done
-		return 0
+		ip -4 route get "$1" 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -n 1
+	elif command -v ifconfig >/dev/null; then
+		device=$(route -n get "$1" 2>/dev/null | sed -n 's/^ *interface: //p')
+		[[ -z $device ]] || ifconfig "$device" 2>/dev/null | sed -n 's/^.*inet \([0-9.]*\).*/\1/p' | head -n 1
 	fi
 }
 try() { # try WHAT [docker options]: runs a check in a container that is thrown away afterwards
@@ -332,7 +329,7 @@ command -v docker >/dev/null || die "Docker is not installed. Install it first: 
 docker info >/dev/null 2>&1 || die "Docker does not answer. Open Docker Desktop or start its service. If it is running, your user may not have permission: try sudo ./setup"
 version=$(docker compose version --short 2>/dev/null) || die "Docker Compose v2 (the 'docker compose' command) is missing."
 say "Docker $(docker version -f '{{.Server.Version}}'), Compose ${version#v}"
-HOST_IP=$(host_ip)
+HOST_IP=$(host_ip 192.0.2.1) # an address that belongs to nobody, to get the usual way out
 
 # Created here so they belong to you. If Docker created them, they would belong to root.
 mkdir -p data secrets
@@ -394,6 +391,10 @@ bold "Done"
 if ((KEEP)); then
 	say "The corrector is up to date and working."
 else
+	# With several networks or a VPN, Home Assistant may see another address of this computer.
+	address=${HASS_URI#*://}
+	address=${address%%[:/]*}
+	[[ ! $address =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]] || HOST_IP=$(host_ip "$address")
 	say "Two steps are left, in Home Assistant:"
 	say ""
 	say "1. Go to Settings → Devices & services → Add integration → Wyoming Protocol, and enter:"
