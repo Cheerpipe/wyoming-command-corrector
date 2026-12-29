@@ -17,8 +17,13 @@ from typing import Any
 
 import yaml
 
+from command_corrector.catalog.index import HomeIndex
 from command_corrector.catalog.models import Home
+from command_corrector.engine.core import Engine
+from command_corrector.engine.decision import CheckKind
 from command_corrector.grammar import LocalGrammar
+from command_corrector.languages import load_pack
+from command_corrector.pipeline import confirms, opens_something
 from command_corrector.understanding import Source, Understanding
 
 DATASETS = Path(__file__).parent / "datasets"
@@ -170,6 +175,34 @@ def show(language: str, part: str, report: Report) -> None:
                 print(f"    {group}: {line}")
 
 
+def full_path(language: str) -> Corrector:
+    """The engine with its previous question and its confirmation, as in real use.
+
+    The official grammar takes the place of Home Assistant.
+    """
+    home = load_home(language)
+    grammar = LocalGrammar(language, home)
+    engine = Engine(HomeIndex(home, load_pack(language)))
+
+    def correct(text: str) -> str:
+        before = grammar.understand(text)
+        if before is not None:
+            if before.source is not Source.TRIGGER or "{" not in before.template:
+                return text
+            decision = engine.correct_open_parts(text, before.template)
+        else:
+            decision = engine.correct(text)
+        if not decision.changed or decision.check is None:
+            return text
+        in_a_room = decision.check.kind is CheckKind.ROOM
+        understood = grammar.understand(decision.result, in_a_room=in_a_room)
+        if understood is None or opens_something(home, understood):
+            return text
+        return decision.result if confirms(decision.check, understood) else text
+
+    return correct
+
+
 def do_nothing(text: str) -> str:
     """The starting point: a corrector that never changes anything."""
     return text
@@ -183,7 +216,8 @@ def main() -> None:
     options = parser.parse_args()
     part = "reserved" if options.reserved else "tuning"
     for language in options.languages:
-        show(language, part, measure(do_nothing, language, part))
+        corrector = do_nothing if options.baseline else full_path(language)
+        show(language, part, measure(corrector, language, part))
 
 
 if __name__ == "__main__":

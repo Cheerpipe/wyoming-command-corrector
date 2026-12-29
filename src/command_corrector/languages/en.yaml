@@ -1,0 +1,202 @@
+# English pack. Everything Home Assistant already publishes (verbs, colors, courtesies, types of
+# cover) comes from home-assistant-intents; `rules` names the official expansion rules to read.
+# Only what the official data lacks is written here. `(a|b)` and `[a]` work as in Home Assistant.
+language: en
+
+# Ignored when names are compared; the final text always uses the original name.
+skip_words: [the, my, our, a, an, of, in, at, to]
+
+numbers:
+  zero_to_nineteen: [zero, one, two, three, four, five, six, seven, eight, nine, ten, eleven,
+    twelve, thirteen, fourteen, fifteen, sixteen, seventeen, eighteen, nineteen]
+  tens: {twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80,
+    ninety: 90, hundred: 100}
+  others: {}
+  joiners: []
+  percent: [percent, per cent]
+
+# How the final sentence is written. Each one is checked against the official grammar by a test.
+templates:
+  turn_on: "turn on {name}"
+  turn_on_area: "turn on {name} in {area}"
+  turn_off: "turn off {name}"
+  turn_off_area: "turn off {name} in {area}"
+  lights_on: "turn on the lights in {area}"
+  lights_off: "turn off the lights in {area}"
+  lights_on_floor: "turn on the lights in {area}"
+  lights_off_floor: "turn off the lights in {area}"
+  activate: "activate {name}"
+  run: "run {name}"
+  open: "open {name}"
+  open_area: "open {name} in {area}"
+  close: "close {name}"
+  close_area: "close {name} in {area}"
+  covers_open: "open the {type} in {area}"
+  covers_close: "close the {type} in {area}"
+  unlock: "unlock {name}"
+  brightness: "set {name} brightness to {value}%"
+  brightness_area: "set {area} brightness to {value}%"
+  color: "set {name} to {value}"
+  color_area: "set {area} to {value}"
+  volume: "set {name} volume to {value}%"
+  pause: "pause {name}"
+  return: "return {name} to base"
+
+# English splits its verbs: "turn the lamp off". The form ends in the particle that decides the
+# action, and the engine looks for it next to the verb or at the end of the sentence.
+particles: [on, off, out]
+# Too close to both "on" and "off" to guess which one was said.
+doubtful_particles: [of, or, oft, an, own, onto]
+actions:
+  turn_on:
+    label: turn on
+    imperative: ["(turn|switch|power|flip|put) on", activate, illuminate, "light up"]
+    needs_request: ["(turning|switching) on"]
+  turn_off:
+    label: turn off
+    imperative: ["(turn|switch|power|flip|shut) off", "turn out", deactivate]
+    needs_request: ["(turning|switching|shutting) off"]
+  open:
+    label: open
+    rules: [open]
+    needs_request: [opening, raising]
+  close:
+    label: close
+    rules: [close]
+    misheard: {clothes: close, cloths: close, clothe: close}
+    needs_request: [closing]
+  activate:
+    label: activate
+    imperative: [activate, start, "(turn|switch) on", set]
+  run:
+    label: run
+    imperative: [run, start, execute, launch, "(turn|switch) on", activate]
+  pause:
+    label: pause
+    imperative: [pause]
+    needs_request: [pausing]
+  return:
+    label: return
+    imperative: [return, send, dock]
+    needs_request: [returning, sending]
+  set:
+    label: set
+    imperative: [set, change, make, adjust, dim, brighten, put, turn, "turn (up|down)", raise,
+      lower, increase, decrease]
+    needs_request: [setting, changing, dimming]
+  unlock:
+    label: unlock
+    imperative: [unlock]
+    needs_request: [unlocking]
+  lock:
+    label: lock
+    imperative: [lock]
+opposites: [[turn_on, turn_off], [open, close], [activate, turn_off], [run, turn_off],
+  [lock, unlock]]
+official_needs_request: '$^'
+
+# Forms of a verb that are never an order, even if they look like one.
+not_actions: [turned, turns, switched, switches, opened, opens, closed, closes, activated,
+  activates, runs, ran, paused, pauses, returned, returns, sets, changed, changes, sent, sends,
+  torn, clause, ten, tin, tune, ton, turnip, burn, urn, opener, closet, closer, runner, tonne]
+
+final_vowel_matters: false
+past_endings: []
+
+request_prefixes: [can you, could you, would you, will you, "can you please", "could you please",
+  "would you please", "will you please", "I want you to", "I need you to", "I'd like you to",
+  "go ahead and", "you can", "would you mind", "do you mind", "I want to", "I'd like to",
+  "please", "try to", "be so kind to", "we need to"]
+please: [please]
+courtesy: [hey, okay, ok, oh, um, uh, uhm, hmm, so, well, alright, "all right", thanks, "thank you",
+  now, "right now", "right away", again, "for me", "for us", just, honey, dear, quickly, quick,
+  then, dude, yeah, yes, hi, hello, too, also, kindly, "real quick", "will you", "would you",
+  "a bit"]
+subjects: [i, you, he, she, it, we, they, the, a, an, my, your, his, her, our, their, this, that,
+  these, those, did, do, does, to, was, were, is, are, by, for, with, before, after]
+conjunctions: [and, or, but, then]
+
+guards:
+  words: ["don't", dont, not, never, "won't", "can't", "cannot", "shouldn't", "didn't", "doesn't",
+    "isn't", "aren't", "wasn't", "wouldn't", without, except, avoid, stop, quit, when, whenever,
+    until, till, if, unless, while, after, before, later, tomorrow, yesterday, tonight, already,
+    who, whose, which, why, how, where, what, "what's", remind, reminder, remember, forgot, forget,
+    tell, notify, still, someone, somebody, nobody, anyone, always, think, guess, left, stayed,
+    did, does, is, are, was, were, has, have, had, been, should, turned, switched, opened, closed,
+    activated, deactivated, started, unlocked, locked]
+  accented: []
+  patterns:
+    - '\b(in|for|within|after) (\w+ ){0,3}(second|minute|hour|day|while|moment)s?\b'
+    - '\bat (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|noon|midnight|\d+)\b(?! ?%)'
+    - '\blet me know\b'
+  allowed: []
+
+types:
+  light: {singular: [light, lamp], plural: [lights, lamps, lighting], label: light}
+  cover: {official: cover_classes, label: blind}
+  scene: {singular: [scene], plural: [], label: scene}
+  script: {singular: [script], plural: [], label: script}
+cover_plurals: {blind: blinds, curtain: curtains, awning: awnings, shutter: shutters,
+  shade: shades}
+bare_area_is_lights: false
+quantifiers: [all, every, everything]
+here: [here]
+
+aspects:
+  brightness: [brightness, intensity]
+  volume: [volume]
+  color: [color, colour]
+  temperature: [temperature]
+  position: [position]
+value_links: [to, at, on, in, of]
+units: [degrees, degree]
+base_words: [base, home, dock, station]
+
+distinctive: [left, right, upper, lower, top, bottom, middle, center, inner, outer, front, back,
+  north, south, east, west, big, small, large, little, main, first, second, third, new, old, other,
+  upstairs, downstairs]
+# Common words of a home. When one of them is heard perfectly it is never taken for another one that
+# resembles it: without a bathroom in the home, "bathroom" is not a badly written "bedroom".
+common_words: [kitchen, bathroom, bedroom, "living", lounge, dining, hall, hallway, landing, entry,
+  entrance, foyer, porch, patio, deck, balcony, garden, yard, backyard, garage, basement, cellar,
+  attic, loft, study, office, library, laundry, pantry, closet, nursery, playroom, den, stairs,
+  staircase, house, home, room, floor, pool, shed, ceiling, wall, desk, table, bed, bedside,
+  crib, couch, sofa, light, lights, lamp, lamps, lantern, window, door, gate, blind, blinds,
+  curtain, curtains, shade, shades, awning, shutter, fan, heater, heating, air, television, radio,
+  speaker, music, coffee, kettle, oven, stove, washer, dryer, dishwasher, fridge, freezer, vacuum,
+  printer, computer, monitor, plug, outlet, sprinkler, sprinklers, pump, camera, alarm, siren,
+  doorbell, mirror, picture, plant, plants, tree, humidifier, scene, mode, night, day, morning,
+  kid, kids, baby, guest, guests, movie, film]
+sensitive_nouns: [door, doors, gate, gates, garage, lock, locks, barrier, alarm]
+
+sounds:
+  - ["'", '']
+  - ['\bkn', 'n']
+  - ['\bwr', 'r']
+  - ['\bwh', 'w']
+  - ['eigh', 'a']
+  - ['igh', 'i']
+  - ['ough|augh', 'o']
+  - ['gh', '']
+  - ['ph', 'f']
+  - ['tch|ch', 'X']
+  - ['sh|(?<=[aeiou])ti(?=on)', 'S']
+  - ['sc(?=[eiy])', 's']
+  - ['c(?=[eiy])', 's']
+  - ['ck|c|q', 'k']
+  - ['x', 'ks']
+  - ['z', 's']
+  - ['th', 't']
+  - ['mb\b', 'm']
+  - ['ee|ea|ei|ie|ey\b|(?<=[^aeiou])y', 'i']
+  - ['oo|ou|ue\b|ew', 'u']
+  - ['ai|ay', 'a']
+  - ['au|aw|oa', 'o']
+  - ['(?<=[^aeiou])(er|ir|ur|or)', 'r']
+  - ['(?<=[a-zXS][^aeiou])e\b', '']
+  - ['(.)\1', '\1']
+confusable: [mn, lr, dt, bp, gk, gj, ei, ou, iy, fv, bv, sS, SX, ao, au, ae, ks]
+names_for_slots:
+  area: [area, areas, area_name, room, rooms, zone]
+  floor: [floor, floors, level, levels]
+  name: [name, names, entity, entities, device, devices]

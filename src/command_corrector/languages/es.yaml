@@ -1,0 +1,217 @@
+# Spanish pack. Everything Home Assistant already publishes (verbs, colors, courtesies, types of
+# cover) comes from home-assistant-intents; `rules` names the official expansion rules to read.
+# Only what the official data lacks is written here. `(a|b)` and `[a]` work as in Home Assistant.
+language: es
+
+# Ignored when names are compared; the final text always uses the original name.
+skip_words: [el, la, los, las, lo, de, del, en, al, a, un, una]
+
+numbers:
+  zero_to_nineteen: [cero, uno, dos, tres, cuatro, cinco, seis, siete, ocho, nueve, diez, once,
+    doce, trece, catorce, quince, dieciséis, diecisiete, dieciocho, diecinueve]
+  tens: {veinte: 20, treinta: 30, cuarenta: 40, cincuenta: 50, sesenta: 60, setenta: 70,
+    ochenta: 80, noventa: 90, cien: 100, ciento: 100}
+  others: {veintiuno: 21, veintidós: 22, veintitrés: 23, veinticuatro: 24, veinticinco: 25,
+    veintiséis: 26, veintisiete: 27, veintiocho: 28, veintinueve: 29}
+  joiners: [y]
+  percent: [por ciento, porciento, por cien]
+
+# How the final sentence is written. Each one is checked against the official grammar by a test.
+templates:
+  turn_on: "enciende {name}"
+  turn_on_area: "enciende {name} de {area}"
+  turn_off: "apaga {name}"
+  turn_off_area: "apaga {name} de {area}"
+  lights_on: "enciende las luces de {area}"
+  lights_off: "apaga las luces de {area}"
+  activate: "activa {name}"
+  run: "ejecuta {name}"
+  open: "abre {name}"
+  open_area: "abre {name} de {area}"
+  close: "cierra {name}"
+  close_area: "cierra {name} de {area}"
+  covers_open: "abre las {type} de {area}"
+  covers_close: "cierra las {type} de {area}"
+  unlock: "abre {name}"
+  brightness: "pon el brillo de {name} al {value}%"
+  brightness_area: "pon el brillo de {area} al {value}%"
+  color: "cambia el color de {name} a {value}"
+  color_area: "cambia el color de {area} a {value}"
+  volume: "pon el volumen de {name} al {value}%"
+  pause: "pausa {name}"
+  return: "devuelve {name} a la base"
+
+# `needs_request` forms are orders only after a request ("puedes encender", "quiero que apagues")
+# or together with "por favor": on their own they can also be a past tense without its accent.
+actions:
+  turn_on:
+    label: encender
+    rules: [enciende]
+    imperative: ["enciénde(me|la|lo|las|los|nos)",
+      "prénde(me|la|lo|las|los|nos)", "préndeme(la|lo|las|los)", "enciéndeme(la|lo|las|los)"]
+    needs_request: ["encender(me|la|lo|las|los)", "prender(me|la|lo|las|los)", enciendas, prendas,
+      encendieras, prendieras, conectes]
+  turn_off:
+    label: apagar
+    rules: [apaga]
+    imperative: ["apága(me|la|lo|las|los|nos)", "apágame(la|lo|las|los)"]
+    needs_request: ["apagar(me|la|lo|las|los)", apagues, apagaras, desconectes, desactives]
+  open:
+    label: abrir
+    rules: [abre]
+    imperative: ["ábre(me|la|lo|las|los)", "súbe(me|la|lo|las|los)"]
+    needs_request: ["abrir(me|la|lo|las|los)", abras, subas, abrieras]
+  close:
+    label: cerrar
+    rules: [cierra]
+    imperative: ["ciérra(me|la|lo|las|los)", "bája(me|la|lo|las|los)"]
+    needs_request: ["cerrar(me|la|lo|las|los)", cierres, bajes, cerraras]
+  activate:
+    label: activar
+    imperative: [activa, actívame, pon, ponme, inicia, cambia]
+    needs_request: [activar, actives, active, poner, pongas, iniciar]
+  run:
+    label: ejecutar
+    imperative: ["ejecut(a|á)", "inici(a|á)", ejecútame, lanza, corre]
+    needs_request: [ejecutar, ejecutes, ejecute, iniciar, inicies, inicie, lanzar]
+  pause:
+    label: pausar
+    rules: [pausa]
+    imperative: [páusame, pausea]
+    needs_request: [pauses, pares, detengas]
+  return:
+    label: devolver
+    rules: [devuelve]
+    imperative: ["mand(a|á)", "enví(a|e)", "enviá", devuélveme]
+    needs_request: [mandar, enviar, mandes, envíes, devuelvas]
+  set:
+    label: ajustar
+    rules: [establece, sube, baja]
+    imperative: ["pón(me|la|lo|las|los)", fija, sube, baja, súbeme, bájame, deja]
+    needs_request: [pongas, subas, bajes, cambies, ajustes, fijar, dejar]
+opposites: [[turn_on, turn_off], [open, close], [activate, turn_off]]
+# Official forms that also need a request: infinitives, and the ones that lose their accent when
+# speech-to-text writes a past tense ("apagué" becomes "apague").
+official_needs_request: '(ar|er|ir)$|^(apague|desconecte|desactive|conecte|active|ejecute|inicie|levante|aumente|incremente|decremente|acorte|ajuste|configure|cambie|baje|pause|pare|retorne|regrese)$'
+
+# Forms of a verb that are never an order, even if they look like one.
+not_actions: [habré, habrá, habrás, abría, sierras, cierto, vaya, parado, pasa,
+  activo, activos, activas, abro, apago, enciendo, prendo, cierro, bajo, abren,
+  apagan, encienden, prenden, cierran, abres, apagas, enciendes, prendes, cierras, ponen, pones,
+  pongo, cambio, subo]
+
+# In a Spanish verb the last vowel tells who acts and when: "limpia" is an order and "limpio" or
+# "limpié" is not. An accented ending is a past tense unless the form is a known order.
+final_vowel_matters: true
+past_endings: [é, í, ó]
+
+request_prefixes: [puedes, podrías, podría, puede, podés, "me puedes", "me podrías", "me puede",
+  "me podría", "me podés", "quiero que", "quiero que me", "necesito que", "necesito que me",
+  "quisiera que", "me gustaría que", "te pido que", "haz el favor de", "te importaría",
+  "te importa", "quiero", "quisiera", "necesito", que, "hay que", "serías capaz de"]
+please: ["por favor", porfa, porfavor, porfis]
+courtesy: [oye, oiga, hey, eh, ehh, em, emm, mmm, bueno, ya, hola, gracias, "a ver", dale, venga,
+  vamos, anda, amor, cariño, ahora, "ahora mismo", "de nuevo", "otra vez", rápido, "al tiro",
+  entonces, cierto, po, pues, ok, okey, sí, listo, solo, "un poco", mejor, también, me, nos]
+# Something before the verb that turns the sentence into a statement about someone.
+subjects: [el, la, los, las, mi, mis, tu, tus, su, sus, un, una, él, ella, ellos, ellas, yo, tú,
+  usted, ustedes, nosotros, este, esta, ese, esa, a, al, de, del, en, con, sin, para, por]
+conjunctions: [y, e, o, u, pero, luego, sino]
+
+guards:
+  # Compared as they sound, so a misheard "nunka" also counts.
+  words: [no, ni, nunca, jamás, tampoco, sin, excepto, salvo, menos, evita, evitar, evites, evite,
+    prohibido, cuando, hasta, si, mientras, después, antes, luego, mañana, ayer, anoche, apenas,
+    todavía, aún, quién, quiénes, cuál, cuáles, cuánto, cuánta, cuántos, cuántas, cómo, dónde,
+    porque, sabes, recuerda, recuérdame, recordar, acuérdate, avisa, avísame, avise, dime,
+    olvidé, olvidó, olvida, acabo, acaba, sigue, siguen, quedó, dejé, dejó, dejaste, creo, alguien,
+    nadie, siempre, está, están, estaba, estaban, estuvo, fue, ha, he, hemos, han, se,
+    "encend(ido|ida|idos|idas|iste|imos|ieron|ía|ían|iendo|eré|erá)",
+    "prend(ido|ida|idos|idas|iste|imos|ieron|ía|ían|iendo|eré|erá)",
+    "apag(ado|ada|ados|adas|aste|amos|aron|aba|aban|ando|aré|ará)",
+    "activ(ado|ada|ados|adas|aste|amos|aron|aba|ando)",
+    "desactiv(ado|ada|ados|adas|aste|amos|aron|aba|ando)",
+    "conect(ado|ada|ados|adas|aste|aron)", "desconect(ado|ada|ados|adas|aste|aron)",
+    abierto, abierta, abiertos, abiertas, abriste, abrieron, abrimos, "cerrad(o|a|os|as)",
+    cerraste, cerraron]
+  # Compared with their accents: without them they could be an order.
+  accented: [apagué, apagó, encendí, encendió, prendí, prendió, activé, activó, desactivé,
+    desactivó, desconecté, desconectó, conecté, conectó, abrí, abrió, cerré, cerró, bajé, bajó,
+    subí, subió, puse, puso, pausé, pausó, qué]
+  # Regular expressions over the text without accents.
+  patterns:
+    - '\b(en|dentro de|por|durante) (\w+ ){0,2}(segundo|minuto|h?ora|dia|rato)s?\b'
+    - '\ba las? (una|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|\d+)\b(?! ?%)'
+    - '\b(esta|esa) (noche|tarde)\b'
+    - '\b(deja|deje|dejes|dejar) de\b'
+    - '\b(mas tarde|al rato|tal vez|a lo mejor|por que|a que hora)\b'
+    - '\b\w+ (de|que) (evitar|no)\b'
+  # Look like a guard without their accent, but are not one.
+  allowed: [sí]
+
+types:
+  light: {singular: [luz, lámpara, foco, bombilla, ampolleta, bombillo, luminaria], plural: [luces,
+      lámparas, focos, bombillas, ampolletas, bombillos, luminarias], label: luz}
+  cover: {official: cover_classes, label: persiana}
+  scene: {singular: [escena, escenario, ambiente], plural: [], label: escena}
+  script: {singular: [script, secuencia], plural: [], label: script}
+cover_plurals: {blind: persianas, curtain: cortinas, awning: toldos, shutter: contraventanas,
+  shade: estores}
+# "apaga la cocina" is an official way of naming the lights of an area.
+bare_area_is_lights: true
+quantifiers: [todo, toda, todos, todas]
+here: [aquí, acá]
+
+aspects:
+  brightness: [brillo, intensidad, luminosidad]
+  volume: [volumen]
+  color: [color]
+  temperature: [temperatura]
+  position: [posición]
+value_links: [al, a, en, de, con]
+units: [grados, grado]
+base_words: [base, estación, casa, cargar, "su base"]
+
+# Words that tell apart two similar things. They are never dropped as if they were extra words.
+distinctive: [izquierda, izquierdo, derecha, derecho, arriba, abajo, central, centro, medio,
+  interior, exterior, norte, sur, grande, chico, chica, pequeño, pequeña, principal, primero,
+  segundo, primera, segunda, nuevo, nueva, viejo, vieja, otro, otra]
+# Common words of a home. When one of them is heard perfectly it is never taken for another one that
+# resembles it: without a "baño" in the home, "baño" is not a badly written "patio".
+common_words: [cocina, baño, comedor, sala, living, salón, dormitorio, pieza, habitación, cuarto,
+  pasillo, entrada, terraza, balcón, patio, jardín, garaje, sótano, ático, altillo, escritorio,
+  oficina, estudio, lavandería, lavadero, logia, bodega, despensa, escalera, hall, recibidor,
+  casa, piso, planta, piscina, quincho, porche, techo, muro, pared, mesa, cama, cuna, sofá,
+  velador, lámpara, luz, luces, foco, farol, ventana, puerta, portón, persiana, cortina, toldo,
+  ventilador, estufa, calefactor, calefacción, aire, televisor, televisión, tele, radio,
+  parlante, altavoz, música, cafetera, hervidor, horno, lavadora, secadora, lavavajillas,
+  refrigerador, nevera, aspiradora, impresora, computador, ordenador, enchufe, riego, bomba,
+  cámara, alarma, sirena, timbre, espejo, cuadro, planta, plantas, árbol, humidificador,
+  escena, modo, noche, día, niño, niña, niños, niñas, bebé, visitas, invitados, película, cine]
+# Nouns that make opening or switching something delicate.
+sensitive_nouns: [portón, portones, puerta, puertas, garaje, garage, cochera, reja, verja,
+  cerradura, cerrojo, candado, cancela, barrera, alarma, chapa]
+
+# Rewriting rules that give two words that sound alike the same spelling, applied in order to the
+# word in lowercase and without accents.
+sounds:
+  - ['(?<!c)h', '']
+  - ['ch', 'X']
+  - ['ph', 'f']
+  - ['v', 'b']
+  - ['m(?=[bp])', 'n']
+  - ['x|cs|z', 's']
+  - ['s?c(?=[ei])', 's']
+  - ['g(?=[ei])', 'j']
+  - ['gu(?=[ei])', 'g']
+  - ['qu(?=[ei])', 'k']
+  - ['c|q', 'k']
+  - ['ll', 'y']
+  - ['y\b', 'i']
+  - ['(.)\1', '\1']
+# Pairs of sounds that speech-to-text often swaps; they count as a small difference.
+confusable: [mn, lr, dt, bp, gk, gj, ei, ou, iy, lb, rd]
+names_for_slots:
+  area: [area, areas, área, áreas, area_name, room, rooms, habitacion, habitaciones, pieza, zona]
+  floor: [floor, floors, piso, pisos, planta, plantas]
+  name: [name, names, entity, entities, device, devices, nombre, dispositivo, dispositivos]
