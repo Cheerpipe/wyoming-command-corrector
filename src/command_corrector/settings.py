@@ -45,6 +45,7 @@ class Settings:
     data_dir: Path = Path("/data")
     log_level: str = "info"
     log_file_level: str = OFF
+    llm_log: bool = False
 
 
 def load_settings(environment: Mapping[str, str]) -> Settings:
@@ -126,6 +127,7 @@ def load_settings(environment: Mapping[str, str]) -> Settings:
         data_dir=Path(values.get("DATA_DIR", "/data")),
         log_level=one_of("LOG_LEVEL", tuple(LEVELS), "info"),
         log_file_level=one_of("LOG_FILE_LEVEL", (OFF, *LEVELS), OFF),
+        llm_log=flag("LLM_LOG"),
     )
     if problems:
         raise SettingsError(problems)

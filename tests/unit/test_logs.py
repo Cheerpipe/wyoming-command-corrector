@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 
 from command_corrector import logs
-from command_corrector.logs import Details, logging_to
+from command_corrector.logs import LLM_EVENT, Details, logging_to
 
 SECRET = "a-long-token"
 DETAILS = Details({"event": "sentence", "took_ms": 9.5}, {"heard": "ensiende"}, ["  in:  ensiende"])
@@ -73,6 +73,29 @@ def test_there_is_no_file_unless_it_is_asked_for(tmp_path: Path) -> None:
     with logging_to("info", SECRET, tmp_path / "logs" / "log.jsonl"):
         write()
     assert not list(tmp_path.iterdir())
+
+
+def test_what_the_model_answers_has_its_own_file(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    def write_both() -> None:
+        write()
+        answer = Details({"event": LLM_EVENT}, {"heard": "cuéntame un chiste"})
+        logging.getLogger("x").info("Answered", extra=answer())
+
+    file, llm = tmp_path / "log.jsonl", tmp_path / "llm.jsonl"
+    with logging_to("info", SECRET, file, "info", llm):
+        write_both()
+    (entry,) = entries(llm)
+    assert entry["heard"] == "cuéntame un chiste"
+    assert stat.S_IMODE(llm.stat().st_mode) == 0o600
+    assert "chiste" not in capsys.readouterr().out + file.read_text()
+
+    file.unlink()
+    with logging_to("error", SECRET, file, "off", llm):
+        write_both()
+    assert len(entries(llm)) == 2
+    assert not file.exists()
 
 
 def test_old_files_are_removed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

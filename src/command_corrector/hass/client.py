@@ -24,6 +24,8 @@ READ_ONLY_COMMANDS = frozenset(
         "config/entity_registry/get_entries",
         "config/floor_registry/list",
         "conversation/agent/homeassistant/debug",  # interprets a sentence without running it
+        "conversation/chat_log/subscribe",  # only listens, and so does the next one
+        "conversation/chat_log/subscribe_index",
         "conversation/sentences/list",
         "get_config",
         "get_states",
@@ -32,6 +34,8 @@ READ_ONLY_COMMANDS = frozenset(
     }
 )
 _LOGGER = logging.getLogger(__name__)
+
+type Listener = Callable[[Mapping[str, Any]], bool | None]  # False when it wants no more
 
 
 class HassError(Exception):
@@ -62,7 +66,7 @@ class HassClient:
         self._token = token
         self._ids = itertools.count(1)
         self._waiting: dict[int, asyncio.Future[Any]] = {}
-        self._listeners: dict[int, Callable[[str], None]] = {}
+        self._listeners: dict[int, Listener] = {}
         self._session: aiohttp.ClientSession | None = None
         self._socket: aiohttp.ClientWebSocketResponse | None = None
         self._reader: asyncio.Task[None] | None = None
@@ -158,8 +162,7 @@ class HassClient:
     def _dispatch(self, message: Mapping[str, Any]) -> None:
         number = message.get("id", 0)
         if message.get("type") == "event":
-            if listener := self._listeners.get(number):
-                listener(str(message.get("event", {}).get("event_type", "")))
+            self._tell(number, message.get("event") or {})
         elif message.get("type") == "result":
             future = self._waiting.pop(number, None)
             if future is None or future.done():
@@ -170,6 +173,14 @@ class HassClient:
             error = message.get("error") or {}
             kind = NotAllowedError if error.get("code") == "unauthorized" else CommandError
             future.set_exception(kind(str(error.get("message", "unknown error"))))
+
+    def _tell(self, number: int, event: Mapping[str, Any]) -> None:
+        listener = self._listeners.get(number)
+        try:
+            if listener is not None and listener(event) is False:
+                del self._listeners[number]
+        except Exception:  # whoever listens must not break the connection
+            _LOGGER.exception("An event of Home Assistant could not be read")
 
     def _stop(self) -> None:
         self.closed.set()
@@ -182,9 +193,7 @@ class HassClient:
         """Send a read-only command and return its result."""
         return await self._send(command, None, data)
 
-    async def _send(
-        self, command: str, listener: Callable[[str], None] | None, data: Mapping[str, Any]
-    ) -> Any:
+    async def _send(self, command: str, listener: Listener | None, data: Mapping[str, Any]) -> Any:
         if command not in READ_ONLY_COMMANDS:
             raise PermissionError(f"{command} is not a read-only command")
         if self._socket is None or self.closed.is_set():
@@ -204,8 +213,21 @@ class HassClient:
 
     async def listen(self, events: Iterable[str], callback: Callable[[str], None]) -> None:
         """Call back with the type of every event of these types."""
+
+        def tell(event: Mapping[str, Any]) -> None:
+            callback(str(event.get("event_type", "")))
+
         for event in events:
-            await self._send("subscribe_events", callback, {"event_type": event})
+            await self._send("subscribe_events", tell, {"event_type": event})
+
+    async def follow_conversations(self, listener: Listener) -> None:
+        """Tell when a conversation starts or ends."""
+        await self._send("conversation/chat_log/subscribe_index", listener, {})
+
+    async def follow_conversation(self, conversation_id: str, listener: Listener) -> None:
+        """Tell what has been said in a conversation, and what is said from now on."""
+        data = {"conversation_id": conversation_id}
+        await self._send("conversation/chat_log/subscribe", listener, data)
 
     async def interpret(
         self, sentences: Sequence[str], language: str

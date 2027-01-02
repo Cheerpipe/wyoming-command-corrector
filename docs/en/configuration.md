@@ -29,6 +29,7 @@ docker compose up -d
 | `PHRASES` | | More phrases your speech-to-text should expect, separated by commas |
 | `LOG_LEVEL` | `info` | Level of what `docker compose logs` shows |
 | `LOG_FILE_LEVEL` | `off` | Level of what is saved in `data/logs` |
+| `LLM_LOG` | `false` | Save what your language model answered in `data/logs/llm.jsonl` |
 | `CUSTOM_SENTENCES` | | Your `custom_sentences` folder of Home Assistant |
 
 ### When it is worth changing them
@@ -62,7 +63,8 @@ wrong, because with too many your speech-to-text may hear them where nobody said
 
 `./setup` asks about both. If it is already installed, answer that you don't want to keep the settings.
 
-**`LOG_LEVEL` and `LOG_FILE_LEVEL`** are explained [below](#the-log).
+**`LOG_LEVEL` and `LOG_FILE_LEVEL`** are explained [below](#the-log), and so is
+[`LLM_LOG`](#what-your-language-model-answers).
 
 **`CUSTOM_SENTENCES`** is for those who write their own sentences in Home Assistant's
 `custom_sentences` folder. Home Assistant doesn't share them in any other way. The folder has to be
@@ -120,10 +122,33 @@ handle the text that went out without a language model), `took_ms` (the time of 
 fastest case, `stt_early` is `true` and `stt_ms` is `null`. When the file reaches 5 MB it starts a new one
 and keeps the previous five, so it never takes more than 30 MB.
 
-**Take care of that file.** With `verbose` or `debug` it has everything that was said to your assistant and
-the names of your home. It never includes your token, only its owner can read it and it doesn't leave your
-computer, but think about it before sharing it. To delete it, remove the `data/logs` folder and restart the
-container.
+### What your language model answers
+
+With `LLM_LOG=true`, the sentences that your language model answered are also saved, and only those, in
+`data/logs/llm.jsonl`. It works by itself, whatever the two levels say.
+
+`understood_locally` is a prediction. This is what really happened: once Home Assistant has answered, it
+tells the corrector who did it. That is how sentences appear here that could be understood but were left to
+the model, such as many questions. It is done afterwards and on its own, so no sentence waits for it.
+
+Each line has the same data as in the other file, and also:
+
+| Field | What it says |
+|---|---|
+| `answered_by` | The agent that answered. `null` if Home Assistant could not tell, and then it is a guess |
+| `actions` | What the model did, such as `HassTurnOn`, and with which data |
+| `answer` | What it said |
+| `answer_ms` | How long it took, from the moment the sentence went out |
+
+Look first at the ones with `actions`: if the model turned on a light, that sentence could be solved
+without it. Depending on the case, the fix is an alias in Home Assistant, or a replacement, a synonym or a
+sentence in [your own words](#your-words). Only what was said by voice through the corrector is saved, not
+what you write in the app.
+
+**Take care of these files.** With `verbose` or `debug` the first one has everything that was said to your
+assistant and the names of your home, and `llm.jsonl` always has what was said and what was answered. They
+never include your token, only their owner can read them and they don't leave your computer, but think about
+it before sharing them. To delete them, remove the `data/logs` folder and restart the container.
 
 ## Your words
 

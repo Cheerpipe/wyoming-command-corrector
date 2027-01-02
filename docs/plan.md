@@ -63,6 +63,8 @@ Comandos WebSocket revisados en el código de la versión 2026.12:
 | `get_states` | `friendly_name`, clase de dispositivo y funciones |
 | `conversation/sentences/list` | Frases de disparadores, en `trigger_sentences`. Pide administrador |
 | `conversation/agent/homeassistant/debug` | Interpreta sin ejecutar |
+| `conversation/chat_log/subscribe_index` | Avisa cuando empieza una conversación, con la frase que la inició. Solo con `LLM_LOG`. Pide administrador |
+| `conversation/chat_log/subscribe` | Lo que se dice en una conversación y qué agente responde. `updated` también llega a mitad de una respuesta, así que no indica el final. Solo con `LLM_LOG`. Pide administrador |
 | `subscribe_events` | Avisos de cambios en registros y automatizaciones |
 
 El comando `debug` recibe `sentences` (lista), `language` y, de forma opcional, `device_id`. Devuelve `results`, en el mismo orden:

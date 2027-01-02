@@ -69,6 +69,7 @@ class FakeHass:
     def __init__(self, home: Home, token: str = TOKEN) -> None:
         self.token = token
         self.admin = True
+        self.tells_who_answers = True
         self.state = "RUNNING"
         self.delay = 0.0
         self.version = "2026.12.4"
@@ -77,6 +78,7 @@ class FakeHass:
         self.rejected = 0
         self._sockets: set[web.WebSocketResponse] = set()
         self._subscriptions: list[tuple[web.WebSocketResponse, int, str]] = []
+        self._chats: dict[str, list[dict[str, Any]]] = {}
         self._runner: web.AppRunner | None = None
         self.port = 0
         self.use(home)
@@ -116,6 +118,39 @@ class FakeHass:
                     {"id": number, "type": "event", "event": {"event_type": event_type}}
                 )
 
+    async def chat(self, conversation: str, text: str, *answers: dict[str, Any]) -> None:
+        """Have a turn of a conversation, with the same notices Home Assistant sends."""
+        said = {"role": "user", "content": text}
+        if conversation in self._chats:
+            await self._chat_event(conversation, "content_added", {"content": said})
+        else:
+            self._chats[conversation] = [{"role": "system", "content": ""}, said]
+            chat = {"chat_log": {"content": list(self._chats[conversation])}}
+            await self._chat_event("index", "created", chat, conversation)
+            await asyncio.sleep(0.05)
+        # It also tells it in the middle of a turn, when the model receives its instructions.
+        await self._chat_event(conversation, "updated", {"chat_log": {"content": [said]}})
+        for answer in answers:
+            content = {"role": "assistant", **answer}
+            await self._chat_event(conversation, "content_added", {"content": content})
+
+    async def forget_chat(self, conversation: str) -> None:
+        del self._chats[conversation]
+        for channel in ("index", conversation):
+            await self._chat_event(channel, "deleted", {}, conversation)
+
+    async def _chat_event(
+        self, channel: str, kind: str, data: dict[str, Any], conversation: str | None = None
+    ) -> None:
+        event = {
+            "conversation_id": conversation or channel,
+            "event_type": kind,
+            "data": data,
+        }
+        for socket, number, wanted in self._subscriptions:
+            if wanted == f"chat/{channel}" and not socket.closed:
+                await socket.send_json({"id": number, "type": "event", "event": event})
+
     async def _handle(self, request: web.Request) -> web.WebSocketResponse:
         socket = web.WebSocketResponse()
         await socket.prepare(request)
@@ -145,6 +180,7 @@ class FakeHass:
             "homeassistant/expose_entity/list",
             "conversation/sentences/list",
             "subscribe_events",
+            "conversation/chat_log/subscribe_index",
         }:
             error = {"code": "unauthorized", "message": "Unauthorized"}
             await socket.send_json(
@@ -154,6 +190,16 @@ class FakeHass:
         result: Any = None
         if command == "subscribe_events":
             self._subscriptions.append((socket, number, message["event_type"]))
+        elif command == "conversation/chat_log/subscribe_index" and self.tells_who_answers:
+            self._subscriptions.append((socket, number, "chat/index"))
+        elif command == "conversation/chat_log/subscribe":
+            conversation = message["conversation_id"]
+            self._subscriptions.append((socket, number, f"chat/{conversation}"))
+            await socket.send_json({"id": number, "type": "result", "success": True})
+            data = {"content": self._chats[conversation]}
+            event = {"event_type": "initial_state", "data": data}
+            await socket.send_json({"id": number, "type": "event", "event": event})
+            return
         elif command == "get_config":
             result = {"language": self.home.language, "state": self.state}
         elif command == "conversation/agent/homeassistant/debug":

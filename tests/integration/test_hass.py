@@ -78,6 +78,8 @@ def test_the_list_of_commands_is_closed() -> None:
         "config/entity_registry/get_entries",
         "config/floor_registry/list",
         "conversation/agent/homeassistant/debug",
+        "conversation/chat_log/subscribe",
+        "conversation/chat_log/subscribe_index",
         "conversation/sentences/list",
         "get_config",
         "get_states",
@@ -214,7 +216,7 @@ def test_the_cache_is_private(tmp_path: Path) -> None:
 
 
 class Watcher:
-    def __init__(self, uri: str, token: str = TOKEN, **options: float) -> None:
+    def __init__(self, uri: str, token: str = TOKEN, **options: Any) -> None:
         self.homes: list[Home] = []
         options = {"quiet_seconds": 0.05, "longest_wait": 0.1, **options}
         self.monitor = HomeMonitor(lambda: HassClient(uri, token), self._keep, **options)

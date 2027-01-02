@@ -17,6 +17,7 @@ from .catalog.phrases import phrases_of
 from .engine.core import Engine
 from .engine.decision import CheckKind, Decision, Outcome, unchanged
 from .grammar import LocalGrammar
+from .hass.answers import AnswerLog
 from .hass.cache import HomeCache
 from .languages import load_pack
 from .logs import VERBOSE, Details
@@ -69,6 +70,7 @@ class CorrectionService:
         self._ready: dict[str, _Ready] = {}
         self._building = asyncio.Lock()
         self.interpreter: Interpreter | None = None
+        self.answers: AnswerLog | None = None
 
     # ---------------------------------------------------------------- what is known of the home
 
@@ -357,6 +359,11 @@ class CorrectionService:
         level = VERBOSE if self._settings.mode is Mode.OFF else logging.INFO
         summary = describe(decision, self._settings.mode)
         _LOGGER.log(level, "%s, %.0f ms", summary, took, extra=details())
+        if self.answers is not None:
+            try:
+                self.answers.expect(final, details)
+            except Exception:  # knowing who answers is never worth a sentence
+                _LOGGER.exception("The sentence was not written down for LLM_LOG")
 
 
 def _milliseconds(start: float) -> float:

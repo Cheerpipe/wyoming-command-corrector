@@ -10,9 +10,10 @@ from collections.abc import Sequence
 from importlib.metadata import version
 
 from .checks import check, explain
+from .hass.answers import AnswerLog
 from .hass.client import HassClient
 from .hass.monitor import HomeMonitor
-from .logs import LEVELS, LOG_FILE, VERBOSE, Details, logging_to
+from .logs import LEVELS, LLM_FILE, LOG_FILE, VERBOSE, Details, logging_to
 from .service import CorrectionService
 from .settings import Mode, Settings, SettingsError, load_settings
 from .wyoming.server import ProxyServer
@@ -29,8 +30,11 @@ async def run(settings: Settings) -> None:
         loop.add_signal_handler(number, stop.set)
 
     service = CorrectionService(settings)
+    service.answers = AnswerLog() if settings.llm_log else None
     monitor = HomeMonitor(
-        lambda: HassClient(settings.hass_uri, settings.hass_token), service.update_home
+        lambda: HassClient(settings.hass_uri, settings.hass_token),
+        service.update_home,
+        answers=service.answers,
     )
     service.interpreter = monitor
     if settings.send_names_to_stt:
@@ -43,6 +47,8 @@ async def run(settings: Settings) -> None:
     for option, level in where.items():
         if LEVELS.get(level, logging.INFO) <= VERBOSE:
             _LOGGER.warning("%s is %s: everything that is said is written there", option, level)
+    if settings.llm_log:
+        _LOGGER.warning("LLM_LOG is on: what a language model answers is written in %s", LLM_FILE)
     if settings.mode is not Mode.CORRECT:
         _LOGGER.warning("MODE is %s: the text always goes out as it came", settings.mode)
 
@@ -113,8 +119,13 @@ def main(arguments: Sequence[str] | None = None) -> int:
     if options.command == "explain":
         with logging_to("warning", settings.hass_token):
             return asyncio.run(explain(settings, options.text, options.language))
-    log_file = settings.data_dir / LOG_FILE
-    with logging_to(settings.log_level, settings.hass_token, log_file, settings.log_file_level):
+    with logging_to(
+        settings.log_level,
+        settings.hass_token,
+        settings.data_dir / LOG_FILE,
+        settings.log_file_level,
+        settings.data_dir / LLM_FILE if settings.llm_log else None,
+    ):
         _LOGGER.info("Starting version %s", number, extra=_started(settings, number)())
         try:
             asyncio.run(run(settings))

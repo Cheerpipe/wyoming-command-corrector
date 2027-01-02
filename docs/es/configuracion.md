@@ -29,6 +29,7 @@ docker compose up -d
 | `PHRASES` | | Más frases que tu STT debería esperar, separadas por comas |
 | `LOG_LEVEL` | `info` | Nivel de lo que muestra `docker compose logs` |
 | `LOG_FILE_LEVEL` | `off` | Nivel de lo que se guarda en `data/logs` |
+| `LLM_LOG` | `false` | Guarda lo que respondió tu modelo de lenguaje en `data/logs/llm.jsonl` |
 | `CUSTOM_SENTENCES` | | Tu carpeta `custom_sentences` de Home Assistant |
 
 ### Cuándo conviene cambiarlas
@@ -62,7 +63,8 @@ esté desactivada.
 
 `./setup` pregunta por las dos. Si ya lo tienes instalado, responde que no quieres conservar la configuración.
 
-**`LOG_LEVEL` y `LOG_FILE_LEVEL`** se explican [más abajo](#el-registro).
+**`LOG_LEVEL` y `LOG_FILE_LEVEL`** se explican [más abajo](#el-registro), igual que
+[`LLM_LOG`](#lo-que-responde-tu-modelo-de-lenguaje).
 
 **`CUSTOM_SENTENCES`** es para quien escribe sus propias frases en la carpeta `custom_sentences` de Home
 Assistant, que no las comparte de otra forma. La carpeta tiene que ser accesible desde el computador del
@@ -118,9 +120,33 @@ que tomó tu STT desde que terminó el audio). Si respondió antes de que termin
 rápido, `stt_early` es `true` y `stt_ms` es `null`. Al llegar a 5 MB empieza uno nuevo y se conservan los
 cinco anteriores, así que nunca ocupa más de 30 MB.
 
-**Cuida ese archivo.** Con `verbose` o `debug` contiene todo lo que se le dijo a tu asistente y los nombres
-de tu casa. Nunca incluye tu token, solo lo puede leer su dueño y no sale de tu equipo, pero piénsalo antes
-de compartirlo. Para borrarlo, elimina la carpeta `data/logs` y reinicia el contenedor.
+### Lo que responde tu modelo de lenguaje
+
+Con `LLM_LOG=true` se guardan además las frases que respondió tu modelo de lenguaje, y solo esas, en
+`data/logs/llm.jsonl`. Funciona por su cuenta, sin importar los dos niveles.
+
+`understood_locally` es una predicción. Esto es lo que pasó de verdad: cuando Home Assistant ya respondió, le
+cuenta al corrector quién lo hizo. Por eso aparecen aquí frases que se podían entender pero quedaron para el
+modelo, como muchas preguntas. Ocurre después y por separado, así que ninguna frase espera por esto.
+
+Cada línea trae los mismos datos que en el otro archivo, y además:
+
+| Campo | Qué dice |
+|---|---|
+| `answered_by` | El agente que respondió. Es `null` si Home Assistant no pudo decirlo, y entonces es una suposición |
+| `actions` | Lo que hizo el modelo, como `HassTurnOn`, y con qué datos |
+| `answer` | Lo que contestó |
+| `answer_ms` | Cuánto tomó, desde que salió la frase |
+
+Mira primero las que tienen `actions`: si el modelo encendió una luz, esa frase se podría resolver sin él.
+Según el caso, el arreglo es un alias en Home Assistant, o un reemplazo, un sinónimo o una frase en
+[tus palabras](#tus-palabras). Solo se guarda lo que se dijo por voz a través del corrector, no lo que
+escribes en la aplicación.
+
+**Cuida estos archivos.** Con `verbose` o `debug` el primero contiene todo lo que se le dijo a tu asistente y
+los nombres de tu casa, y `llm.jsonl` siempre tiene lo que se dijo y lo que se contestó. Nunca incluyen tu
+token, solo los puede leer su dueño y no salen de tu equipo, pero piénsalo antes de compartirlos. Para
+borrarlos, elimina la carpeta `data/logs` y reinicia el contenedor.
 
 ## Tus palabras
 

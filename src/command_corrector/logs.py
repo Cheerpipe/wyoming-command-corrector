@@ -1,4 +1,4 @@
-"""Two logs from the same messages: one to read on the console and one to analyze from a file.
+"""The logs, from the same messages: one to read on the console and the ones to analyze, in files.
 
 Each has its own level. What people say at home is only written at `verbose` or below, and the
 token never is.
@@ -28,6 +28,8 @@ LEVELS = {
 }
 OFF = "off"
 LOG_FILE = Path("logs", "command-corrector.jsonl")  # inside the data folder
+LLM_FILE = LOG_FILE.with_name("llm.jsonl")  # only what a language model answered
+LLM_EVENT = "llm"
 MAX_BYTES, OLD_FILES = 5_000_000, 5  # about 30 MB, which are many thousands of sentences
 _LOGGER = logging.getLogger(__name__)
 logging.addLevelName(VERBOSE, "VERBOSE")
@@ -109,32 +111,43 @@ class _Queue(QueueHandler):
         return record
 
 
+def _for_llm(record: logging.LogRecord) -> bool:
+    details: Details | None = getattr(record, "details", None)
+    return details is not None and details.facts.get("event") == LLM_EVENT
+
+
 @contextmanager
 def logging_to(
-    level: str, secret: str, file: Path | None = None, file_level: str = OFF
+    level: str,
+    secret: str,
+    file: Path | None = None,
+    file_level: str = OFF,
+    llm_file: Path | None = None,
 ) -> Iterator[None]:
-    """Write to the console and, if it is wanted, to a file until the end of the block."""
+    """Write to the console and, if they are wanted, to the files until the end of the block."""
     console = logging.StreamHandler(sys.stdout)
     console.setLevel(LEVELS[level])
     console.setFormatter(_ForPeople(secret, private=LEVELS[level] <= VERBOSE))
     handlers: list[logging.Handler] = [console]
-    listener = problem = None
-    if file is not None and file_level != OFF:
-        try:
-            file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-            writer = _File(file, maxBytes=MAX_BYTES, backupCount=OLD_FILES, encoding="utf-8")
-        except OSError as error:
-            problem = error
-        else:
-            writer.setLevel(LEVELS[file_level])
-            writer.setFormatter(_ForPrograms(secret, private=LEVELS[file_level] <= VERBOSE))
-            # A slow disk must not delay a sentence, so another thread does the writing.
-            queue: SimpleQueue[logging.LogRecord] = SimpleQueue()
-            listener = QueueListener(queue, writer, respect_handler_level=True)
-            listener.start()
-            waiting = _Queue(queue)
-            waiting.setLevel(LEVELS[file_level])
-            handlers.append(waiting)
+    writers: list[_File] = []
+    problem = None
+    try:
+        if file is not None and file_level != OFF:
+            writers.append(_file(file, LEVELS[file_level], secret))
+        if llm_file is not None:
+            writers.append(_file(llm_file, VERBOSE, secret))
+            writers[-1].addFilter(_for_llm)
+    except OSError as error:
+        problem = error
+    listener = None
+    if writers:
+        # A slow disk must not delay a sentence, so another thread does the writing.
+        queue: SimpleQueue[logging.LogRecord] = SimpleQueue()
+        listener = QueueListener(queue, *writers, respect_handler_level=True)
+        listener.start()
+        waiting = _Queue(queue)
+        waiting.setLevel(min(writer.level for writer in writers))
+        handlers.append(waiting)
     logging.basicConfig(level=min(h.level for h in handlers), handlers=handlers, force=True)
     if problem is not None:
         _LOGGER.warning("The log file cannot be created, so there is only this log: %s", problem)
@@ -143,4 +156,13 @@ def logging_to(
     finally:
         if listener is not None:
             listener.stop()
+        for writer in writers:
             writer.close()
+
+
+def _file(path: Path, level: int, secret: str) -> _File:
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    writer = _File(path, maxBytes=MAX_BYTES, backupCount=OLD_FILES, encoding="utf-8")
+    writer.setLevel(level)
+    writer.setFormatter(_ForPrograms(secret, private=level <= VERBOSE))
+    return writer

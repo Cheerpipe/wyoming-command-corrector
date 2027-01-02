@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable, Sequence
 
 from ..catalog.models import Home
 from ..understanding import Understanding
+from .answers import AnswerLog
 from .client import (
     HassClient,
     HassError,
@@ -33,12 +34,14 @@ class HomeMonitor:
         connect: Callable[[], HassClient],
         on_home: Callable[[Home], Awaitable[None]],
         *,
+        answers: AnswerLog | None = None,
         quiet_seconds: float = 3,
         full_read_seconds: float = 15 * 60,
         longest_wait: float = 60,
     ) -> None:
         self._connect = connect
         self._on_home = on_home
+        self._answers = answers
         self._quiet = quiet_seconds
         self._full_read = full_read_seconds
         self._longest_wait = longest_wait
@@ -99,6 +102,8 @@ class HomeMonitor:
 
     async def _follow(self, client: HassClient) -> None:
         await client.listen(CHANGES, lambda _: self._changed.set())
+        if self._answers is not None:
+            await self._answers.follow(client)
         await self._wait_until_running(client)
         while not client.closed.is_set():
             # Forget earlier changes before reading, so none that arrives meanwhile is lost.

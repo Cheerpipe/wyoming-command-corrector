@@ -375,6 +375,7 @@ Hay dos lugares, cada uno con su propósito. Las **variables de entorno** dicen 
 | `DATA_DIR` | No | `/data` | Carpeta de tus archivos |
 | `LOG_LEVEL` | No | `info` | Nivel de la consola: `debug`, `verbose`, `info`, `warning` o `error` |
 | `LOG_FILE_LEVEL` | No | `off` | Nivel del archivo `logs/command-corrector.jsonl`, dentro de la carpeta de datos |
+| `LLM_LOG` | No | `false` | Guarda en `logs/llm.jsonl` las frases que respondió un modelo de lenguaje |
 
 Si falta un dato obligatorio, el contenedor no arranca y explica qué falta y dónde ponerlo.
 
@@ -590,6 +591,8 @@ Los mensajes están en inglés, como los de Home Assistant y su comunidad, para 
 Con el nivel `verbose` se agregan la frase que entró, cada paso de la decisión con el momento en que ocurrió, lo que respondió Home Assistant y el texto que salió, todo en un solo mensaje para que dos frases simultáneas no se mezclen. Al arrancar hay un aviso, para que no quede encendido por olvido.
 
 La consola y el archivo tienen niveles independientes, porque sirven para cosas distintas: una se lee en el momento y el otro se analiza después. Por eso el archivo guarda un objeto JSON por línea. Lo escribe otro hilo, para que un disco lento no demore una frase; rota por tamaño, solo lo puede leer su dueño y, si no se puede escribir, el corrector avisa una vez y sigue trabajando.
+
+`LLM_LOG` agrega otro archivo, solo con lo que respondió un modelo de lenguaje. El corrector predice si una frase se entiende, pero quien decide es Home Assistant, que le deja al modelo incluso algunas que entiende. Por eso se espera a que avise quién respondió, en lugar de anotar la predicción. Los avisos llegan por la conexión que ya existe, solo se siguen las conversaciones que empiezan con una frase que salió del corrector, y nada de esto ocurre mientras una frase espera. Si Home Assistant no puede avisar, se anota la predicción y queda marcada como tal.
 
 También hay un comando para probar una frase sin hablar, y otro, `check`, para probar las conexiones:
 

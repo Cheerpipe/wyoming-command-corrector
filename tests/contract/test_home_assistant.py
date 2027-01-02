@@ -25,6 +25,7 @@ import yaml
 from command_corrector.addresses import normalize_hass
 from command_corrector.hass.client import (
     READ_ONLY_COMMANDS,
+    CommandError,
     HassClient,
     NotAllowedError,
     TokenRejectedError,
@@ -358,8 +359,11 @@ async def test_every_command_is_accepted(running: Server) -> None:
         "subscribe_events": {"event_type": "area_registry_updated"},
     }
     async with running.client() as client:
-        for command in sorted(READ_ONLY_COMMANDS):
+        for command in sorted(READ_ONLY_COMMANDS - {"conversation/chat_log/subscribe"}):
             await client.ask(command, **arguments.get(command, {}))
+        # Nobody talks to this one, so there is no conversation to follow.
+        with pytest.raises(CommandError, match="not found"):
+            await client.ask("conversation/chat_log/subscribe", conversation_id="none")
 
 
 async def test_who_cannot_enter(running: Server) -> None:
