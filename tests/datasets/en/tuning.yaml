@@ -231,6 +231,8 @@ keep:
   - set the bedside lamp to
   - turn on
   - turn off the lamp
+  - turn on the oscillation of the exhaust fan
+  - turn off the exhaust fan oscillation
   - turn of the desk lamp
   - turn or the kettle
   open_wildcards:

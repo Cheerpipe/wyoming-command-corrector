@@ -14,7 +14,6 @@ from .verbs import SPLIT, Action, phrase_at
 from .vocabulary import MARGIN, Vocabulary
 
 EXTRA_WORD_PENALTY = 0.04
-MAX_EXTRA_WORDS = 2
 SHORT_NAME = 4  # letters; below this, one wrong letter is too much
 SHORT_NAME_SCORE = 0.88
 SWITCHABLE = frozenset({"light", "switch", "fan", "media_player", "input_boolean", "climate"})
@@ -72,7 +71,6 @@ class Value:
 class Outside:
     """What the words that are not part of the name turned out to be."""
 
-    extra: int = 0
     types: list[tuple[str, str | None, float, str]] = field(default_factory=list)
     aspects: set[str] = field(default_factory=set)
     place: Span | None = None
@@ -154,7 +152,11 @@ class CommandReader:
         free: frozenset[int],
         places: Iterable[Span] = (),
     ) -> Outside | None:
-        """Explain every word that is not part of the name, or give up."""
+        """Explain every word that is not part of the name, or give up.
+
+        A word that nobody knows is never dropped: in "turn off the fan oscillation" it is what
+        was asked for, and without it the order would turn off the fan.
+        """
         found = Outside()
         for span in places:
             words = frozenset(range(span.start, span.end))
@@ -174,11 +176,9 @@ class CommandReader:
                 found.types.append(kind)
             elif aspect := self._words.aspect_of(word):
                 found.aspects.add(aspect)
-            elif self._words.is_meaningful(word) or self._words.is_of_a_sentence(word):
-                return None
             else:
-                found.extra += 1
-        return found if found.extra <= MAX_EXTRA_WORDS else None
+                return None
+        return found
 
     def _on_name(
         self,
@@ -207,7 +207,7 @@ class CommandReader:
             used |= chosen[0].places | signs
             written = chosen[0].text
         outside = self._outside(rest, used, free, places)
-        if outside is None or outside.extra + extra_before > MAX_EXTRA_WORDS:
+        if outside is None:
             return
         if written:
             chosen_template = _value_template(chosen[0].kind, entities, outside.aspects)
@@ -272,7 +272,7 @@ class CommandReader:
         # is more than its lights, so without a type the word is still in the way.
         every = {n for n, word in enumerate(rest) if word.fold in self._pack.quantifiers} - used
         outside = self._outside(rest, used, free | every)
-        if outside is None or outside.extra + extra_before > MAX_EXTRA_WORDS:
+        if outside is None:
             return
         if every and not outside.types:
             return
@@ -289,8 +289,8 @@ class CommandReader:
         else:
             if domains - {"light"}:
                 return
-            if not domains and (not self._pack.bare_area_is_lights or outside.extra):
-                return  # in "activa la entrada nintendo" they are not the lights of the entrance
+            if not domains and not self._pack.bare_area_is_lights:
+                return
             entities = [e for e in inside if e.domain == "light"]
             if name == "set":
                 chosen_template = _value_template(chosen[0].kind, entities, outside.aspects)
@@ -337,11 +337,10 @@ class CommandReader:
         parts += [
             PartMatch("type", word, word, round(score, 3)) for _, _, score, word in outside.types
         ]
-        extra = outside.extra + extra_before
         # The score is that of the weakest part, so a perfect name cannot hide a doubtful one.
-        rank = min(part.score for part in parts) - EXTRA_WORD_PENALTY * extra
+        rank = min(part.score for part in parts) - EXTRA_WORD_PENALTY * extra_before
         verb = PartMatch("action", action.heard, action.form.text, action.score)
-        parts += [PartMatch("extra", "", "", 1.0)] * extra
+        parts += [PartMatch("extra", "", "", 1.0)] * extra_before
         known = frozenset(
             word.fold
             for part in parts

@@ -30,6 +30,40 @@ def test_example_of_the_design(es: Engine) -> None:
     assert {part.kind for part in decision.parts} == {"action", "name", "type"}
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "activa la oscilación del ventilador",
+        "desactiva la oscilación del ventilador",
+        "apaga la oscilasión del bentilador",
+        "activa el modo silencioso del ventilador",
+        "apaga el ventilador oscilante",
+        "apaga el zumbador de las luces de la cosina",
+    ],
+)
+def test_an_unknown_word_is_never_dropped_es(es: Engine, text: str) -> None:
+    """It may be what was asked for: the fan would be turned off instead of its oscillation."""
+    assert es.correct(text).result == text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "turn off the exhaust fan oscillation",
+        "turn off the oscillation of the exhaust fan",
+        "turn on the quiet program of the exhaust fan",
+    ],
+)
+def test_an_unknown_word_is_never_dropped_en(en: Engine, text: str) -> None:
+    assert en.correct(text).result == text
+
+
+def test_an_unknown_word_before_the_verb_can_be_dropped(es: Engine) -> None:
+    decision = es.correct("chuta ensiende el belador")
+    assert decision.result == "enciende Velador"
+    assert [part.kind for part in decision.parts].count("extra") == 1
+
+
 def test_the_score_is_the_weakest_part(es: Engine) -> None:
     decision = es.correct("ensiende el belador de letura")
     assert decision.score == min(part.score for part in decision.parts)

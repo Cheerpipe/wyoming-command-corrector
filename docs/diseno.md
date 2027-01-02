@@ -100,7 +100,9 @@ El resultado sería "enciende Velador". Cada parte tiene sus propias reglas:
 | Nombre | Nombres y alias de tus entidades | Parecido de 80 %; más estricto en nombres de cuatro letras o menos |
 | Área y piso | Los que tengas definidos | Parecido de 80 % |
 | Valor | Números, porcentajes y colores | Números exactos; colores, una letra |
-| Sobrante | Cortesías y muletillas | Hasta dos palabras desconocidas, con penalización |
+| Sobrante | Cortesías y muletillas | Una palabra desconocida, solo antes del verbo y con penalización |
+
+**Después del verbo no se ignora ninguna palabra desconocida.** En "apaga la oscilación del ventilador", "oscilación" es justo lo que se pidió, y sin ella la orden apagaría el ventilador. Esa frase sale como llegó. No cuesta nada: ninguna de las frases de prueba dependía de ignorarlas.
 
 Los porcentajes se comprobaron con los conjuntos de frases de la sección 13.
 

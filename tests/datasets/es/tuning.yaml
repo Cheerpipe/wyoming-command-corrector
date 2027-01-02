@@ -219,6 +219,8 @@ keep:
   - enciende
   - apaga
   - apaga la lámpara
+  - activa la oscilación del ventilador
+  - desactiva la oscilación del ventilador
   open_wildcards:
   - agrega leche a la despensa
   - agrega papel de aluminio a la despensa

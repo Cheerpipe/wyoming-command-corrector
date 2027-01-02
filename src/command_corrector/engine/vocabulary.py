@@ -41,10 +41,6 @@ class Vocabulary:
             for other in known
         )
 
-    def is_of_a_sentence(self, word: Token) -> bool:
-        """Tell whether a word belongs to some automation, so it was not said by chance."""
-        return word.sound in self._index.sentence_sounds
-
     def free_words(self, rest: tuple[Token, ...]) -> frozenset[int]:
         """Return the places of courtesies and of words that only join the others."""
         free: set[int] = set()
