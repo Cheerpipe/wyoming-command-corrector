@@ -25,6 +25,10 @@ class TemplateError(ValueError):
     """The template cannot be read, or it uses a rule that does not exist."""
 
 
+class MissingRuleError(TemplateError):
+    """The template uses a rule that is not among the ones that were given."""
+
+
 def expand(
     template: str,
     limit: int,
@@ -47,7 +51,7 @@ def expand(
     def rule(name: str) -> Expression:
         if name not in parsed:
             if rules is None or name not in rules:
-                raise TemplateError(f"the rule <{name}> does not exist")
+                raise MissingRuleError(f"the rule <{name}> does not exist")
             parsed[name] = parse(rules[name])
         return parsed[name]
 

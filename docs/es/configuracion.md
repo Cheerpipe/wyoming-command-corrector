@@ -66,7 +66,8 @@ esté desactivada.
 
 **`CUSTOM_SENTENCES`** es para quien escribe sus propias frases en la carpeta `custom_sentences` de Home
 Assistant, que no las comparte de otra forma. La carpeta tiene que ser accesible desde el computador del
-corrector, y solo se lee. Las frases creadas en automatizaciones no necesitan esto: llegan solas.
+corrector, y solo se lee. Pueden usar las reglas de Home Assistant, como `<enciende>`. Las frases creadas en
+automatizaciones no necesitan esto: llegan solas.
 
 Si no usas el `compose.yaml` del proyecto, hay algunas más: `HASS_TOKEN_FILE` es el archivo con el token,
 o `HASS_TOKEN` el token mismo; `URI` es donde escucha el corrector (`tcp://0.0.0.0:10310`); `DATA_DIR` es

@@ -86,13 +86,18 @@ class Engine:
         allowed = [c for c in candidates if all(g.excused_by(c.words) for g in guards)]
         if guards and not allowed:
             return unchanged(text, Outcome.BLOCKED, _guard_reason(guards))
-        if allowed:
+        # What only resembles a sentence must not hide an order that can be repaired.
+        weak = all(c.score < self._minimum(c) and not c.sensitive for c in allowed)
+        if allowed and not weak:
             return self._choose(text, allowed, note)
-        note("no device, area or sentence of the home fits")
+        if not allowed:
+            note("no device, area or sentence of the home fits")
         if isinstance(action, Action) and not problem and not guards:
             fixed = self._commands.repair_for_room(replaced, tokens, action)
             if fixed is not None:
                 return self._choose(text, [fixed], note)
+        if allowed:
+            return self._choose(text, allowed, note)
         if replaced != text and not problem:
             if self._sentences.is_sensitive(replaced) and not self._allow_sensitive:
                 return unchanged(text, Outcome.SENSITIVE, "it could open or unlock something")

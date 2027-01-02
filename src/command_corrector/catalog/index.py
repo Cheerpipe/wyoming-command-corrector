@@ -9,10 +9,11 @@ from rapidfuzz.process import extract
 
 from ..engine.similarity import Key, compare, make_key
 from ..engine.text import Token, fold
+from ..grammar import official_data
 from ..languages import LanguagePack
 from ..user_config.models import EMPTY, UserConfig
 from .models import Entity, Home
-from .templates import SLOT, TemplateError, expand
+from .templates import SLOT, MissingRuleError, TemplateError, expand
 
 MAX_PER_TEMPLATE = 400
 MAX_SENTENCES = 20_000
@@ -246,12 +247,24 @@ class HomeIndex:
         rules: Mapping[str, str],
         lists: Mapping[str, Sequence[str]],
     ) -> None:
+        borrowed = False  # it uses the rules that come with Home Assistant, such as <turn>
         try:
-            texts, truncated = expand(template, MAX_PER_TEMPLATE, rules=rules, lists=lists)
+            try:
+                texts, truncated = expand(template, MAX_PER_TEMPLATE, rules=rules, lists=lists)
+            except MissingRuleError:
+                if kind != "custom":
+                    raise
+                borrowed = True
+                rules = {**official_data(self.pack.code)["expansion_rules"], **rules}
+                texts, truncated = expand(template, MAX_PER_TEMPLATE, rules=rules, lists=lists)
         except TemplateError as error:
             self.warnings.append(f"{kind} sentence left out: {error}")
             return
-        if truncated:
+        if borrowed:
+            # "<turn> {name}" is an ordinary command. Those are read word by word, and
+            # confirmed with the devices that were asked for, which is safer.
+            texts = [text for text in texts if not self._is_command(text)]
+        if truncated and texts:
             self.warnings.append(
                 f"a {kind} sentence has more than {MAX_PER_TEMPLATE} variants; the rest are ignored"
             )
@@ -263,6 +276,10 @@ class HomeIndex:
             if words:
                 key, full = self.keys(words)
                 sentences.append(Sentence(kind, template, output or text, key, full, words))
+
+    def _is_command(self, text: str) -> bool:
+        """Tell whether the open part of a sentence is a device, an area or a floor."""
+        return any(fold(slot) in self.pack.slot_kinds for slot in SLOT.findall(text))
 
     def _open(self, kind: str, template: str, text: str) -> OpenSentence:
         pieces: list[tuple[Token, ...] | str] = []

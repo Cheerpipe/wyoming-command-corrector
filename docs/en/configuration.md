@@ -66,8 +66,9 @@ wrong, because with too many your speech-to-text may hear them where nobody said
 
 **`CUSTOM_SENTENCES`** is for those who write their own sentences in Home Assistant's
 `custom_sentences` folder. Home Assistant doesn't share them in any other way. The folder has to be
-reachable from the computer of the corrector, and it is only read. Sentences created in automations
-don't need this: they arrive by themselves.
+reachable from the computer of the corrector, and it is only read. They can use the rules of Home
+Assistant, such as `<turn>`. Sentences created in automations don't need this: they arrive by
+themselves.
 
 If you don't use the `compose.yaml` of the project, there are a few more: `HASS_TOKEN_FILE` is the
 file with the token, or `HASS_TOKEN` the token itself; `URI` is where the corrector listens

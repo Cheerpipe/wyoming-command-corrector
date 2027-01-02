@@ -240,3 +240,37 @@ def test_a_replacement_cannot_open_a_door() -> None:
 def test_strange_texts_pass_untouched(es: Engine, en: Engine, text: str) -> None:
     assert es.correct(text).result == text
     assert en.correct(text).result == text
+
+
+def with_custom(*sentences: str) -> HomeIndex:
+    """Return a home with sentences of the custom_sentences folder."""
+    document = {"intents": {"Fiesta": {"data": [{"sentences": list(sentences)}]}}}
+    home = Home("es", (Entity("light.velador", ("Velador",)),), (Area("c", ("Cocina",)),))
+    return HomeIndex(home, load_pack("es"), custom=[document])
+
+
+def test_custom_sentences_can_use_the_rules_of_home_assistant() -> None:
+    index = with_custom("<enciende> el modo fiesta")
+    assert index.warnings == []
+    assert Engine(index).correct("ensiende el modo fiezta").result == "enciende el modo fiesta"
+
+
+def test_custom_sentences_with_names_are_left_to_the_ordinary_commands() -> None:
+    index = with_custom("<enciende> {name}", "<apaga> <luces> [de] {area}")
+    assert index.warnings == []
+    assert not index.open_sentences
+    decision = Engine(index).correct("ensiende el belador")
+    assert decision.result == "enciende Velador"
+    assert decision.check is not None
+    assert decision.check.kind is CheckKind.COMMAND
+
+
+def test_a_rule_that_nobody_has_is_told() -> None:
+    assert with_custom("<inventada> algo").warnings == [
+        "custom sentence left out: the rule <inventada> does not exist"
+    ]
+
+
+def test_a_distant_sentence_does_not_hide_an_order_that_can_be_repaired() -> None:
+    subject = Engine(with_custom("CH <apaga> todas las luces", "CH <apaga> [<todos>] <luces>"))
+    assert subject.correct("apaga todas las lusez").result == "apaga todas las luces"
